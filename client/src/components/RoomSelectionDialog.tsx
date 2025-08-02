@@ -181,7 +181,7 @@ export default function RoomSelectionDialog() {
             </CustomRoomWrapper>
           ) : (
             <>
-              <Title>Welcome to SkyOffice</Title>
+              <Title>Welcome to PokeMON</Title>
               <RainbowWallet />
               <Content>
                 <img src={logo} alt="logo" />

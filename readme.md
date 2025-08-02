@@ -61,3 +61,7 @@ Big thanks to pixel artist - [LimeZu](https://limezu.itch.io/)
 Big thanks to open-source whiteboard project - [WBO](https://github.com/lovasoa/whitebophir)
 
 Big thanks to open-source  project - [SkyOffice](https://github.com/kevinshen56714/SkyOffice)
+
+# Team
+Hrishikesh Rana - itsranahrishikesh@gmail.com
+Hano - social.ushintsho@gmail.com

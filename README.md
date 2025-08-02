@@ -1,33 +1,121 @@
-# Monad Blitz Bangalore Submission Process
+# Canvas - Web3 Pixel Art Platform
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+A collaborative pixel art canvas built on the **Monad blockchain** where users can own and customize individual pixels using cryptocurrency. Experience the future of decentralized digital art on Monad's high-performance EVM-compatible Layer 1 network.
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+## Checkout here: https://canvas-monad.vercel.app/
+## Presentation
+https://www.canva.com/design/DAGu6eTMQWM/ygdC2s3m6L3sn_a8f66_Mg/edit?utm_content=DAGu6eTMQWM&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+## Screenshot
+![WhatsApp Image 2025-08-02 at 16 29 26_2679b5a9](https://github.com/user-attachments/assets/109f2d54-51ea-4163-aee2-c6e5cf2ab0ce)
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+## Demo 
 
-4. Once you are done with your project and ready for submission, create a pull request.
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+https://github.com/user-attachments/assets/20703627-33b8-40b8-86bc-c9ddd1725364
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+## 🎨 Features
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+- **Interactive Pixel Canvas**: 300x100 pixel grid with smooth zooming and panning
+- **Monad Blockchain Integration**: Built specifically for Monad's high-performance network
+- **Web3 Wallet Connection**: Seamless integration via Reown AppKit with Monad testnet
+- **Crypto Pixel Ownership**: Purchase and customize pixels with 0.1 MON per transaction
+- **On-Chain Transactions**: All pixel changes are recorded on the Monad blockchain
+- **Real-time Updates**: Live pixel changes with MongoDB persistence and blockchain verification
+- **Leaderboard System**: Track top pixel owners and recent blockchain activity
+- **Responsive Design**: Mobile-friendly interface with dark/light theme support
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+## 🛠 Tech Stack
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+### Frontend
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+- **Next.js 15** - React framework with App Router
+- **TypeScript** - Type-safe development
+- **Tailwind CSS** - Utility-first styling
+- **Radix UI** - Accessible component primitives
+- **React Canvas** - High-performance pixel rendering
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+### Web3 & Blockchain
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+- **Monad Testnet** - High-performance EVM-compatible Layer 1 blockchain
+- **MON Token** - Native cryptocurrency for pixel transactions (0.1 MON per pixel)
+- **Reown AppKit** - Wallet connection and Web3 integration optimized for Monad
+- **Wagmi** - React hooks for Ethereum-compatible blockchain interactions
+- **Viem** - TypeScript library for Monad blockchain operations
+- **On-Chain Verification** - All pixel ownership changes recorded on Monad blockchain
+
+### Backend & Database
+
+- **MongoDB** - Pixel data persistence
+- **Mongoose** - Object modeling for Node.js
+- **Server Actions** - Next.js server-side functions
+
+### UI/UX
+
+- **Lucide React** - Icon library
+- **Sonner** - Toast notifications
+- **Next Themes** - Theme switching
+
+## 🎮 How to Use
+
+1. **Connect Wallet**: Click "Connect Wallet" and connect to Monad testnet
+2. **Fund Wallet**: Ensure you have MON tokens for pixel transactions
+3. **Browse Canvas**: Navigate the pixel grid using mouse controls (zoom with scroll wheel)
+4. **Select Pixel**: Click on any pixel to view details and current ownership
+5. **Purchase & Customize**: Pay 0.1 MON to change a pixel's color (transaction processed on Monad)
+6. **Track Activity**: View recent blockchain edits and pixel ownership leaderboard
+
+## 📁 Project Structure
+
+```
+src/
+├── actions/          # Server actions for canvas operations
+├── app/             # Next.js app router pages
+├── components/      # React components
+│   ├── ui/         # Reusable UI components
+│   └── ...         # Feature-specific components
+├── config/         # Web3 and app configuration
+├── context/        # React context providers
+├── hooks/          # Custom React hooks
+├── lib/            # Utility functions
+├── models/         # MongoDB data models
+└── utils/          # Database connection utilities
+```
+
+## 🔧 Key Components
+
+- **Canvas Engine**: Custom pixel rendering with zoom/pan controls
+- **Monad Integration**: Direct blockchain interaction for pixel transactions
+- **Wallet Connection**: Seamless Web3 wallet integration for Monad network
+- **Payment System**: MON cryptocurrency transactions for pixel ownership
+- **Blockchain Verification**: On-chain validation of all pixel changes
+- **Real-time Sync**: Live updates across users with blockchain state consistency
+- **Theme System**: Dynamic light/dark mode switching
+
+## 🌐 Deployment
+
+The application is optimized for deployment on Vercel with:
+
+- **MongoDB Atlas** for pixel data persistence
+- **Monad Testnet** for blockchain operations
+- **Environment variables** for Monad network configuration
+- **Reown Project ID** for Web3 wallet integration
+
+### Monad Network Setup
+
+Ensure your deployment environment includes:
+
+- Monad testnet RPC endpoints
+- MON token contract addresses
+- Proper network configurations for Monad blockchain interactions
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit issues and pull requests.
+
+## 📄 License
+
+This project is open source and available under the MIT License.

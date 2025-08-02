@@ -1,6 +1,19 @@
 # Canvas - Web3 Pixel Art Platform
 
 A collaborative pixel art canvas built on the **Monad blockchain** where users can own and customize individual pixels using cryptocurrency. Experience the future of decentralized digital art on Monad's high-performance EVM-compatible Layer 1 network.
+## Presentation
+https://www.canva.com/design/DAGu6eTMQWM/ygdC2s3m6L3sn_a8f66_Mg/edit?utm_content=DAGu6eTMQWM&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+## Screenshot
+![WhatsApp Image 2025-08-02 at 16 29 26_2679b5a9](https://github.com/user-attachments/assets/109f2d54-51ea-4163-aee2-c6e5cf2ab0ce)
+
+
+
+## Demo 
+
+
+
+https://github.com/user-attachments/assets/20703627-33b8-40b8-86bc-c9ddd1725364
+
 
 ## 🎨 Features
 

@@ -76,6 +76,35 @@ export default function DashboardPage() {
   const [pnrStatus, setPnrStatus] = useState<"fetching" | "found" | "not-found" | null>(null);
   const [activeSection, setActiveSection] = useState<string>("dashboard");
   const [showAllPolicies, setShowAllPolicies] = useState(false);
+  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
+
+  // Funny loading messages
+  const loadingMessages = [
+    "We're currently on devent, please hold on...",
+    "Fetching policies from the blockchain...",
+    "Counting your insurance policies...",
+    "Loading your flight protection data...",
+    "Almost there! Just a moment...",
+    "Scanning the blockchain for your policies...",
+    "Gathering your insurance details...",
+    "Hold tight! We're fetching your policies...",
+    "Loading your coverage information...",
+    "Just a sec, we're on it!",
+  ];
+
+  // Rotate loading messages while policies are loading
+  useEffect(() => {
+    if (!isLoadingPolicies) {
+      setLoadingMessageIndex(0);
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
+    }, 2000); // Change message every 2 seconds
+
+    return () => clearInterval(interval);
+  }, [isLoadingPolicies, loadingMessages.length]);
 
   // Time options for departure time selector
   const timeOptions = React.useMemo(() => {
@@ -1749,22 +1778,51 @@ export default function DashboardPage() {
                     description="Connect your wallet to view your insurance policies"
                   />
                 ) : isLoadingPolicies ? (
-                  <motion.div 
-                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    {[0, 1, 2, 3].map((i) => (
+                  <div className="space-y-4">
+                    {/* Dynamic Loading Message */}
+                    <AnimatePresence mode="wait">
                       <motion.div
-                        key={i}
-                        initial={{ opacity: 0, y: 20 }}
+                        key={loadingMessageIndex}
+                        initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.3 }}
+                        className="flex items-center justify-center gap-3 py-4"
                       >
-                        <SkeletonCard />
+                        <motion.div
+                          className="w-5 h-5 border-2 border-indigo-400 border-t-transparent rounded-full"
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        />
+                        <motion.p
+                          className="text-gray-400 text-sm font-medium"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ delay: 0.1 }}
+                        >
+                          {loadingMessages[loadingMessageIndex]}
+                        </motion.p>
                       </motion.div>
-                    ))}
-                  </motion.div>
+                    </AnimatePresence>
+                    
+                    {/* Skeleton Cards */}
+                    <motion.div 
+                      className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                    >
+                      {[0, 1, 2, 3].map((i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.1 }}
+                        >
+                          <SkeletonCard />
+                        </motion.div>
+                      ))}
+                    </motion.div>
+                  </div>
                 ) : myPolicies.length === 0 ? (
                   <EmptyState
                     icon={FileText}

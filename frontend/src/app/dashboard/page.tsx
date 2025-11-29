@@ -274,50 +274,232 @@ export default function DashboardPage() {
       
       const addresses = getContractAddresses();
       const items: any[] = [];
-      
-      // For MVP: Check localStorage for user's policy IDs, or scan recent IDs
-      const stored = localStorage.getItem(`zyura_policies_${address}`);
       let policyIds: bigint[] = [];
       
-      if (stored) {
-        try {
-          policyIds = JSON.parse(stored).map((id: string) => BigInt(id));
-        } catch {}
+      // STEP 1: Fetch from GitHub first for instant display (fast!)
+      // GitHub structure: metadata/{walletAddress}/{policyId}/policy.json
+      const GITHUB_NFT_REPO = process.env.NEXT_PUBLIC_GITHUB_NFT_REPO || "alienx5499/zyura-monad-nft-metadata";
+      const GITHUB_BRANCH = process.env.NEXT_PUBLIC_GITHUB_BRANCH || "main";
+      
+      try {
+        // GitHub stores wallet addresses in checksummed format (mixed case)
+        // First, list all wallet directories and find the one matching our address (case-insensitive)
+        const metadataListUrl = `https://api.github.com/repos/${GITHUB_NFT_REPO}/contents/metadata?ref=${GITHUB_BRANCH}`;
+        const metadataListResponse = await fetch(metadataListUrl, { 
+          cache: "no-store",
+          headers: {
+            Accept: "application/vnd.github.v3+json",
+          }
+        });
+        
+        let walletAddressInGitHub: string | null = null;
+        
+        if (metadataListResponse.ok) {
+          const walletDirs = await metadataListResponse.json();
+          if (Array.isArray(walletDirs)) {
+            // Find wallet directory that matches our address (case-insensitive)
+            const matchingWallet = walletDirs.find((item: any) => 
+              item.type === "dir" && item.name.toLowerCase() === address.toLowerCase()
+            );
+            
+            if (matchingWallet) {
+              walletAddressInGitHub = matchingWallet.name; // Use the exact format from GitHub
+            }
+          }
+        }
+        
+        // If we found the wallet directory, fetch its policies
+        if (walletAddressInGitHub) {
+          const metadataUrl = `https://raw.githubusercontent.com/${GITHUB_NFT_REPO}/${GITHUB_BRANCH}/metadata/${walletAddressInGitHub}`;
+          const listUrl = `https://api.github.com/repos/${GITHUB_NFT_REPO}/contents/metadata/${walletAddressInGitHub}?ref=${GITHUB_BRANCH}`;
+          const listResponse = await fetch(listUrl, { 
+            cache: "no-store",
+            headers: {
+              Accept: "application/vnd.github.v3+json",
+            }
+          });
+          
+          if (listResponse.ok) {
+            const policyDirs = await listResponse.json();
+            if (Array.isArray(policyDirs)) {
+              // Fetch policy.json for each policy
+              const githubPolicies = await Promise.all(
+                policyDirs
+                  .filter((item: any) => item.type === "dir")
+                  .map(async (policyDir: any) => {
+                    const policyIdStr = policyDir.name;
+                    const policyJsonUrl = `${metadataUrl}/${policyIdStr}/policy.json?t=${Date.now()}`;
+                    
+                    try {
+                      const policyResponse = await fetch(policyJsonUrl, { cache: "no-store" });
+                      if (policyResponse.ok) {
+                        const policyMetadata = await policyResponse.json();
+                        const policyId = BigInt(policyIdStr);
+                        policyIds.push(policyId);
+                        
+                        // Extract data from metadata
+                        const flightAttr = policyMetadata.attributes?.find((attr: any) => 
+                          attr.trait_type === "Flight" && attr.value && attr.value !== "—"
+                        );
+                        const departureAttr = policyMetadata.attributes?.find((attr: any) => 
+                          attr.trait_type === "Departure" && attr.value && attr.value !== "—"
+                        );
+                        
+                        return {
+                          id: policyIdStr,
+                          fromGitHub: true,
+                          flight_number: flightAttr?.value || policyMetadata.flight_number || "",
+                          departure_time: departureAttr?.value 
+                            ? Math.floor(new Date(departureAttr.value).getTime() / 1000).toString()
+                            : policyMetadata.departure_time?.toString() || "",
+                          metadata: policyMetadata,
+                        };
+                      }
+                    } catch (error) {
+                      console.warn(`Error fetching policy ${policyIdStr} from GitHub:`, error);
+                    }
+                    return null;
+                  })
+              );
+              
+              // Filter out nulls - we'll use these as initial display
+              const validGithubPolicies = githubPolicies.filter((p: any): p is NonNullable<typeof p> => p !== null);
+              if (validGithubPolicies.length > 0) {
+                console.log(`Found ${validGithubPolicies.length} policies from GitHub - showing instantly`);
+                // Store GitHub policies temporarily - will be updated with blockchain data below
+                for (const ghPolicy of validGithubPolicies) {
+                  // Add placeholder data from GitHub (will be replaced with blockchain data)
+                  items.push({
+                    id: ghPolicy.id,
+                    product_id: ghPolicy.metadata?.attributes?.find((a: any) => a.trait_type === "Product ID")?.value || "",
+                    flight_number: ghPolicy.flight_number,
+                    departure_time: ghPolicy.departure_time,
+                    premium_paid: "0", // Will be updated from blockchain
+                    coverage_amount: "0", // Will be updated from blockchain
+                    status: 0, // Will be updated from blockchain
+                    created_at: "0", // Will be updated from blockchain
+                    nftTokenId: ghPolicy.metadata?.tokenId?.toString() || "",
+                    fromGitHub: true,
+                  });
+                }
+              }
+            }
+          }
+        } else {
+          console.log(`No GitHub metadata directory found for wallet ${address} - will fetch from blockchain`);
+        }
+      } catch (error) {
+        console.warn("Error fetching policies from GitHub (will fallback to blockchain):", error);
       }
       
-      // If no stored policies, try scanning recent policy IDs (around current timestamp)
-      if (policyIds.length === 0) {
-        const now = Math.floor(Date.now() / 1000);
-        for (let i = 0; i < 100; i++) {
-          policyIds.push(BigInt((now % 1000000) - i));
+      // STEP 2: If no policies from GitHub, fallback to blockchain query
+      // Also fetch payout transaction hashes and verify/update policy data from blockchain
+      const payoutTxMap = new Map<string, string>();
+      let currentBlock: bigint | undefined;
+      
+      if (publicClient) {
+        try {
+          currentBlock = await publicClient.getBlockNumber();
+        } catch (error) {
+          console.error("Error getting current block number:", error);
+        }
+      }
+      
+      // If we didn't get policies from GitHub, query blockchain events
+      if (policyIds.length === 0 && publicClient && currentBlock) {
+        try {
+          const policyPurchasedEvent = ZYURA_ABI.find(
+            (item: any) => item.type === "event" && item.name === "PolicyPurchased"
+          );
+
+          if (policyPurchasedEvent) {
+            // Query recent blocks (last 50,000 blocks) in batches of 100 (RPC limit)
+            const lookbackBlocks = BigInt(50000);
+            const fromBlock = currentBlock > lookbackBlocks ? currentBlock - lookbackBlocks : BigInt(0);
+            const batchSize = BigInt(100);
+            const allPurchaseEvents: any[] = [];
+
+            // Query events in batches
+            let blockStart = fromBlock;
+            while (blockStart < currentBlock) {
+              const blockEnd = blockStart + batchSize - BigInt(1) > currentBlock 
+                ? currentBlock 
+                : blockStart + batchSize - BigInt(1);
+              
+              try {
+                const batchEvents = await publicClient.getLogs({
+                  address: addresses.ZYURA as `0x${string}`,
+                  event: policyPurchasedEvent as any,
+                  args: {
+                    policyholder: address as `0x${string}`,
+                  },
+                  fromBlock: blockStart,
+                  toBlock: blockEnd,
+                });
+                allPurchaseEvents.push(...batchEvents);
+              } catch (error) {
+                // Skip this batch and continue
+                console.warn(`Error fetching events from block ${blockStart} to ${blockEnd}:`, error);
+              }
+              
+              blockStart = blockEnd + BigInt(1);
+            }
+
+            // Extract policy IDs from events
+            for (const event of allPurchaseEvents) {
+              const eventWithArgs = event as any;
+              const policyId = eventWithArgs.args?.policyId;
+              if (policyId) {
+                policyIds.push(BigInt(policyId.toString()));
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching PolicyPurchased events:", error);
         }
       }
       
       // Query PayoutProcessed events to get transaction hashes for paid-out policies
-      const payoutTxMap = new Map<string, string>();
       try {
         // Get the event ABI from ZYURA_ABI
         const payoutProcessedEvent = ZYURA_ABI.find(
           (item: any) => item.type === "event" && item.name === "PayoutProcessed"
         );
 
-        if (payoutProcessedEvent && publicClient) {
-          // Query recent blocks (last 50,000 blocks)
-          const currentBlock = await publicClient.getBlockNumber();
+        if (payoutProcessedEvent && publicClient && currentBlock) {
+          // Query recent blocks (last 50,000 blocks) in batches of 100 (RPC limit)
           const lookbackBlocks = BigInt(50000);
           const fromBlock = currentBlock > lookbackBlocks ? currentBlock - lookbackBlocks : BigInt(0);
+          const batchSize = BigInt(100);
+          const allPayoutEvents: any[] = [];
 
-          const payoutEvents = await publicClient.getLogs({
-            address: addresses.ZYURA as `0x${string}`,
-            event: payoutProcessedEvent as any,
-            args: {
-              policyholder: address as `0x${string}`,
-            },
-            fromBlock: fromBlock,
-            toBlock: currentBlock,
-          });
+          // Query events in batches
+          let blockStart = fromBlock;
+          while (blockStart < currentBlock) {
+            const blockEnd = blockStart + batchSize - BigInt(1) > currentBlock 
+              ? currentBlock 
+              : blockStart + batchSize - BigInt(1);
+            
+            try {
+              const batchEvents = await publicClient.getLogs({
+                address: addresses.ZYURA as `0x${string}`,
+                event: payoutProcessedEvent as any,
+                args: {
+                  policyholder: address as `0x${string}`,
+                },
+                fromBlock: blockStart,
+                toBlock: blockEnd,
+              });
+              allPayoutEvents.push(...batchEvents);
+            } catch (error) {
+              // Skip this batch and continue
+              console.warn(`Error fetching payout events from block ${blockStart} to ${blockEnd}:`, error);
+            }
+            
+            blockStart = blockEnd + BigInt(1);
+          }
 
-          for (const event of payoutEvents) {
+          for (const event of allPayoutEvents) {
             const eventWithArgs = event as any;
             const policyId = eventWithArgs.args?.policyId?.toString();
             if (policyId && event.transactionHash) {
@@ -329,8 +511,12 @@ export default function DashboardPage() {
         console.error("Error fetching payout events:", error);
       }
 
-      // Fetch each policy and filter by user
-      for (const policyId of policyIds) {
+      // STEP 3: Fetch full policy data from blockchain for all policy IDs
+      // This updates GitHub data with accurate on-chain status, amounts, etc.
+      const blockchainPolicyMap = new Map<string, any>();
+      
+      // Fetch all policies from blockchain in parallel
+      const policyPromises = policyIds.map(async (policyId) => {
         try {
           const policy = await publicClient?.readContract({
             address: addresses.ZYURA as `0x${string}`,
@@ -341,7 +527,7 @@ export default function DashboardPage() {
           
           if (policy && policy.policyholder && policy.policyholder.toLowerCase() === address.toLowerCase()) {
             const policyIdStr = policy.id?.toString();
-            items.push({
+            return {
               id: policyIdStr,
               product_id: policy.productId?.toString(),
               flight_number: policy.flightNumber,
@@ -352,12 +538,45 @@ export default function DashboardPage() {
               created_at: policy.createdAt?.toString(),
               nftTokenId: policy.nftTokenId?.toString(),
               payoutTxHash: payoutTxMap.get(policyIdStr) || null,
-            });
+            };
           }
         } catch {
           // Policy doesn't exist - skip
         }
+        return null;
+      });
+      
+      const blockchainPolicies = (await Promise.all(policyPromises)).filter((p: any): p is NonNullable<typeof p> => p !== null);
+      
+      // Create a map of blockchain policies by ID
+      for (const blockchainPolicy of blockchainPolicies) {
+        if (blockchainPolicy) {
+          blockchainPolicyMap.set(blockchainPolicy.id, blockchainPolicy);
+        }
       }
+      
+      // Merge: Replace GitHub items with blockchain data (more accurate)
+      // If blockchain fetch failed for a policy, keep the GitHub data
+      const finalItems: any[] = [];
+      const processedIds = new Set<string>();
+      
+      // First, add all blockchain policies (most accurate)
+      for (const blockchainPolicy of blockchainPolicies) {
+        if (blockchainPolicy) {
+          finalItems.push(blockchainPolicy);
+          processedIds.add(blockchainPolicy.id);
+        }
+      }
+      
+      // Then, add GitHub policies that weren't found in blockchain (fallback)
+      for (const item of items) {
+        if (item.fromGitHub && !processedIds.has(item.id)) {
+          finalItems.push(item);
+        }
+      }
+      
+      items.length = 0;
+      items.push(...finalItems);
       
       items.sort((a, b) => Number((b.created_at ?? 0)) - Number((a.created_at ?? 0)));
       setMyPolicies(items);

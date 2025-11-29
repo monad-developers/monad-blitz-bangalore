@@ -1,8 +1,0 @@
-{
-  "version": 2,
-  "rootDirectory": "frontend",
-  "framework": "nextjs",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm build"
-}
-

@@ -2,7 +2,9 @@
 **/node_modules/
 **/package-lock.json
 **/yarn.lock
+# Allow frontend pnpm-lock.yaml for Vercel builds
 **/pnpm-lock.yaml
+!frontend/pnpm-lock.yaml
 
 # Build artifacts
 **/artifacts/

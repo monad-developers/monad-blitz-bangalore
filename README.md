@@ -1,33 +1,281 @@
-# Monad Blitz Bangalore Submission Process
+# ZYURA for Monad Network
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+**Instant flight-delay insurance on Monad - Hackathon MVP**
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+## 🌐 Network Configuration
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+**Monad Testnet:**
+- **Chain ID:** `10143`
+- **RPC URL:** `https://testnet-rpc.monad.xyz`
+- **Explorer:** `https://testnet.monadexplorer.com`
+- **Network Name:** `monadTestnet`
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+## 📍 Deployed Contract Addresses
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+**Deployment Date:** November 29, 2025  
+**Deployer:** `0xaCCAA3Db43F67330055f7C636C2d7080626a98ef`
 
-4. Once you are done with your project and ready for submission, create a pull request.
+| Contract | Address | Explorer |
+|----------|---------|----------|
+| **Zyura** (Main Contract) | `0x9eD799D84CB883111DD5812b267DB896C7f76c2c` | [View on Explorer](https://testnet.monadexplorer.com/address/0x9eD799D84CB883111DD5812b267DB896C7f76c2c) |
+| **ZyuraNFT** | `0xaBC517F0D72B69ab444947c6517aDd13C91c7640` | [View on Explorer](https://testnet.monadexplorer.com/address/0xaBC517F0D72B69ab444947c6517aDd13C91c7640) |
+| **MockUSDC** | `0xc3d92B471ed9640b2122B4fff7dc4Bf3d6190494` | [View on Explorer](https://testnet.monadexplorer.com/address/0xc3d92B471ed9640b2122B4fff7dc4Bf3d6190494) |
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+## 🚀 Quick Start
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+### 1. Contracts Setup
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+```bash
+cd contracts
+npm install
+```
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+Create `.env` file in `contracts/` directory:
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+```env
+# Private key for deployment (with 0x prefix, 66 characters total)
+PRIVATE_KEY=0x...
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+# Monad Testnet Configuration
+MONAD_TESTNET_RPC_URL=https://testnet-rpc.monad.xyz
+MONAD_TESTNET_CHAIN_ID=10143
+MONAD_TESTNET_EXPLORER=https://testnet.monadexplorer.com
+MONAD_EXPLORER_API_KEY=
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+# Gas Configuration (optional)
+GAS_PRICE=10000000000
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+# Contract Addresses (after deployment)
+ZYURA_CONTRACT_ADDRESS=0x9eD799D84CB883111DD5812b267DB896C7f76c2c
+USDC_TOKEN_ADDRESS=0xc3d92B471ed9640b2122B4fff7dc4Bf3d6190494
+ORACLE_PROGRAM_ADDRESS=0x0000000000000000000000000000000000000000
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+# GitHub Configuration (for scripts)
+GITHUB_TOKEN=your_github_token
+GITHUB_FLIGHT_REPO=alienx5499/zyura-monad-flight-metadata
+GITHUB_NFT_REPO=alienx5499/zyura-monad-nft-metadata
+GITHUB_BRANCH=main
+```
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+Compile and deploy:
+
+```bash
+npm run compile
+npm run deploy:testnet
+```
+
+### 2. Frontend Setup
+
+```bash
+cd ../frontend
+npm install
+```
+
+Create `.env.local` file in `frontend/` directory:
+
+```env
+# Contract Addresses (from deployment)
+NEXT_PUBLIC_ZYURA_CONTRACT_ADDRESS=0x9eD799D84CB883111DD5812b267DB896C7f76c2c
+NEXT_PUBLIC_NFT_CONTRACT_ADDRESS=0xaBC517F0D72B69ab444947c6517aDd13C91c7640
+NEXT_PUBLIC_USDC_TOKEN_ADDRESS=0xc3d92B471ed9640b2122B4fff7dc4Bf3d6190494
+
+# Monad Testnet Configuration
+NEXT_PUBLIC_MONAD_TESTNET_RPC_URL=https://testnet-rpc.monad.xyz
+NEXT_PUBLIC_MONAD_TESTNET_CHAIN_ID=10143
+NEXT_PUBLIC_MONAD_TESTNET_EXPLORER=https://testnet.monadexplorer.com
+NEXT_PUBLIC_NETWORK=testnet
+
+# WalletConnect (optional, for wallet connection)
+NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=your_walletconnect_project_id
+
+# Site URL
+NEXT_PUBLIC_SITE_URL=https://zyura.vercel.app
+
+# GitHub Configuration (for API routes)
+GITHUB_TOKEN=your_github_token
+GITHUB_FLIGHT_REPO=alienx5499/zyura-monad-flight-metadata
+GITHUB_REPO=alienx5499/zyura-monad-nft-metadata
+GITHUB_BRANCH=main
+GITHUB_PATH=metadata
+```
+
+Run the frontend:
+
+```bash
+npm run dev
+```
+
+## 📁 Project Structure
+
+```
+zyura-monad/
+├── contracts/          # Solidity smart contracts
+│   ├── contracts/      # Contract source files
+│   ├── scripts/        # Deployment and utility scripts
+│   ├── deployments/    # Deployment artifacts
+│   └── hardhat.config.js
+│
+└── frontend/           # Next.js frontend application
+    ├── src/
+    │   ├── app/        # Next.js app router
+    │   ├── components/ # React components
+    │   ├── lib/        # Utilities and contract configs
+    │   └── contexts/   # React contexts
+    └── scripts/        # Utility scripts
+```
+
+## 🔧 Available Scripts
+
+### Contracts
+
+```bash
+# Compile contracts
+npm run compile
+
+# Deploy to Monad Testnet
+npm run deploy:testnet
+
+# Deploy to local network
+npm run deploy:local
+
+# Create insurance product
+npm run create-product
+
+# Mint USDC tokens (for testing)
+npm run mint-usdc
+
+# Deposit to vault
+npm run deposit-to-vault
+
+# Process payout
+npm run process-payout
+
+# Watch for flight delays
+npm run watcher
+
+# Update flight delay manually
+npm run update-delay
+
+# Verify contracts on explorer
+npm run verify:testnet
+```
+
+### Frontend
+
+```bash
+# Development server
+npm run dev
+
+# Production build
+npm run build
+
+# Start production server
+npm run start
+
+# Sync policies to GitHub
+npm run sync-policies
+```
+
+## 🔗 GitHub Repositories
+
+- **NFT Metadata:** `alienx5499/zyura-monad-nft-metadata`
+- **Flight Data:** `alienx5499/zyura-monad-flight-metadata`
+
+These repositories store:
+- NFT metadata for policy tokens
+- Flight information and delay data
+- Policy details and status
+
+## 📝 Environment Variables Reference
+
+### Contracts `.env`
+
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `PRIVATE_KEY` | ✅ | Deployer private key (with 0x prefix) | `0x1234...` |
+| `MONAD_TESTNET_RPC_URL` | ❌ | RPC endpoint (default provided) | `https://testnet-rpc.monad.xyz` |
+| `MONAD_TESTNET_CHAIN_ID` | ❌ | Chain ID (default: 10143) | `10143` |
+| `GAS_PRICE` | ❌ | Gas price in wei (default: 10 gwei) | `10000000000` |
+| `ZYURA_CONTRACT_ADDRESS` | ❌ | Zyura contract address (after deployment) | `0x9eD7...` |
+| `USDC_TOKEN_ADDRESS` | ❌ | USDC token address | `0xc3d9...` |
+| `GITHUB_TOKEN` | ❌ | GitHub token for scripts | `ghp_...` |
+| `GITHUB_FLIGHT_REPO` | ❌ | Flight data repository | `alienx5499/zyura-monad-flight-metadata` |
+
+### Frontend `.env.local`
+
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `NEXT_PUBLIC_ZYURA_CONTRACT_ADDRESS` | ✅ | Main Zyura contract | `0x9eD7...` |
+| `NEXT_PUBLIC_NFT_CONTRACT_ADDRESS` | ✅ | NFT contract | `0xaBC5...` |
+| `NEXT_PUBLIC_USDC_TOKEN_ADDRESS` | ✅ | USDC token | `0xc3d9...` |
+| `NEXT_PUBLIC_MONAD_TESTNET_RPC_URL` | ❌ | RPC endpoint | `https://testnet-rpc.monad.xyz` |
+| `NEXT_PUBLIC_MONAD_TESTNET_CHAIN_ID` | ❌ | Chain ID | `10143` |
+| `NEXT_PUBLIC_MONAD_TESTNET_EXPLORER` | ❌ | Block explorer URL | `https://testnet.monadexplorer.com` |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | ❌ | WalletConnect project ID | `abc123...` |
+| `NEXT_PUBLIC_SITE_URL` | ❌ | Site URL for metadata | `https://zyura.vercel.app` |
+| `GITHUB_TOKEN` | ❌ | GitHub token for API | `ghp_...` |
+| `GITHUB_FLIGHT_REPO` | ❌ | Flight data repository | `alienx5499/zyura-monad-flight-metadata` |
+
+## 🎯 MVP Status
+
+- ✅ Smart contracts deployed to Monad Testnet
+- ✅ Web3 wallet integration (MetaMask, WalletConnect)
+- ✅ Dashboard fully functional
+- ✅ Policy purchase and management
+- ✅ NFT minting for policies
+- ✅ Flight delay tracking
+- ✅ Payout processing
+- ⚠️ Ready for testing and user feedback
+
+## 🔍 Contract Verification
+
+To verify contracts on Monad Explorer:
+
+```bash
+cd contracts
+npx hardhat verify --network monadTestnet <CONTRACT_ADDRESS> <CONSTRUCTOR_ARGS>
+```
+
+Example:
+```bash
+# Verify Zyura contract
+npx hardhat verify --network monadTestnet \
+  0x9eD799D84CB883111DD5812b267DB896C7f76c2c \
+  "0xc3d92B471ed9640b2122B4fff7dc4Bf3d6190494" \
+  "0x0000000000000000000000000000000000000000" \
+  "0xaBC517F0D72B69ab444947c6517aDd13C91c7640"
+```
+
+## 📚 Additional Resources
+
+- **Monad Documentation:** [docs.monad.xyz](https://docs.monad.xyz)
+- **Monad Testnet Explorer:** [testnet.monadexplorer.com](https://testnet.monadexplorer.com)
+- **Monad Testnet RPC:** [testnet-rpc.monad.xyz](https://testnet-rpc.monad.xyz)
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+1. **"No signers available" error:**
+   - Check that `PRIVATE_KEY` is set in `.env`
+   - Ensure private key has `0x` prefix and is 66 characters total
+
+2. **Gas price errors:**
+   - Monad testnet requires higher gas prices (default: 10 gwei)
+   - Adjust `GAS_PRICE` in `.env` if needed
+
+3. **Contract address not found:**
+   - Ensure all `NEXT_PUBLIC_*` variables are set in frontend `.env.local`
+   - Restart the dev server after updating `.env.local`
+
+4. **GitHub API errors:**
+   - Verify `GITHUB_TOKEN` has proper permissions
+   - Check repository names match exactly
+
+## 📋 Next Steps
+
+1. Test policy purchase flow
+2. Create insurance products using `create-product` script
+3. Test payout processing
+4. Monitor flight delays using watcher script
+5. Deploy to production when ready

@@ -1,0 +1,51 @@
+# Dependencies
+**/node_modules/
+**/package-lock.json
+**/yarn.lock
+**/pnpm-lock.yaml
+
+# Build artifacts
+**/artifacts/
+**/cache/
+**/typechain-types/
+**/.next/
+**/target/
+**/dist/
+
+# Environment files
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Hardhat
+**/coverage/
+**/coverage.json
+
+# IDE
+**/.vscode/
+**/.idea/
+**/*.swp
+**/*.swo
+
+# OS
+**/.DS_Store
+**/Thumbs.db
+
+# Logs
+**/*.log
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# Solana/Anchor (no longer needed)
+**/.anchor/
+**/.surfpool/
+**/*.so
+**/Cargo.toml
+**/Cargo.lock
+**/Anchor.toml
+**/*.rs
+
+# Deployments (keep structure)
+**/deployments/*.json
+!**/deployments/.gitkeep

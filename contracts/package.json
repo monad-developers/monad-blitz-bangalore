@@ -1,0 +1,45 @@
+{
+  "name": "zyura-monad-contracts",
+  "version": "1.0.0",
+  "description": "ZYURA protocol smart contracts for Monad network",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:local": "hardhat run scripts/test-local.js",
+    "deploy": "hardhat run scripts/deploy.js",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network monadTestnet",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "create-product": "hardhat run scripts/create-product.js --network monadTestnet",
+    "mint-usdc": "hardhat run scripts/mint-usdc.js --network monadTestnet",
+    "process-payout": "hardhat run scripts/process-payout.js --network monadTestnet",
+    "update-delay": "node scripts/update-flight-delay.js",
+    "watcher": "hardhat run scripts/watcher.js --network monadTestnet",
+    "deposit-to-vault": "hardhat run scripts/deposit-to-vault.js --network monadTestnet",
+    "verify:testnet": "hardhat verify --network monadTestnet",
+    "node": "hardhat node",
+    "clean": "hardhat clean"
+  },
+  "keywords": [
+    "monad",
+    "evm",
+    "insurance",
+    "defi",
+    "nft"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@nomicfoundation/hardhat-ethers": "^3.0.5",
+    "@nomicfoundation/hardhat-verify": "^2.0.0",
+    "@typechain/ethers-v6": "^0.5.1",
+    "@typechain/hardhat": "^9.1.0",
+    "hardhat": "^2.19.0",
+    "dotenv": "^16.3.1"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0",
+    "ethers": "^6.9.0"
+  }
+}

@@ -197,11 +197,10 @@ export default function ShopModal({ isOpen, onClose }: ShopModalProps) {
                 <div className="text-xs text-gray-400">{item.priceMon} MON Test</div>
                 {!owned ? (
                   <button
-                    className={`w-full px-2 py-1 rounded text-sm font-semibold ${
-                      pendingAvatar === item.id && (isSending || isConfirming)
+                    className={`w-full px-2 py-1 rounded text-sm font-semibold ${pendingAvatar === item.id && (isSending || isConfirming)
                         ? 'bg-gray-700 text-gray-400 cursor-wait'
                         : 'bg-purple-600 hover:bg-purple-700 text-white'
-                    }`}
+                      }`}
                     disabled={pendingAvatar !== null}
                     onClick={() => handleBuy(item.id, item.priceMon)}
                   >

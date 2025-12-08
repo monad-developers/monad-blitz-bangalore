@@ -120,9 +120,7 @@ export default function FaucetMineModal({
             setPendingAmount(data.pending_amount);
           }
         })
-        .catch(() => {
-          // Silently ignore
-        });
+        .catch(() => { });
     } else {
       setPendingAmount(0);
     }
@@ -227,7 +225,7 @@ export default function FaucetMineModal({
               faucet_id: faucet.id,
               user_address: address,
             }),
-          }).catch(() => {});
+          }).catch(() => { });
 
           // Step 3: Sync contract balance with database (updates remaining_coins based on actual contract balance)
           await fetch('/api/game/faucets/sync', {
@@ -237,7 +235,7 @@ export default function FaucetMineModal({
               faucet_id: faucet.id,
               contract_address: faucet.contract_address,
             }),
-          }).catch(() => {});
+          }).catch(() => { });
 
           // Refresh all queries
           queryClient.invalidateQueries({ queryKey: ['faucets'] });

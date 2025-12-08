@@ -192,7 +192,7 @@ export default function GameMap() {
         params.append('lng', userLocation.lng.toString());
         params.append('radius', '10'); // 10km radius
       }
-      
+
       const response = await fetch(`/api/game/faucets?${params.toString()}`);
       if (!response.ok) {
         throw new Error('Failed to fetch faucets');
@@ -340,7 +340,7 @@ export default function GameMap() {
           title={`${faucet.name} - ${faucet.remaining_coins}/${faucet.total_coins} coins remaining`}
         />
       ))}
-      
+
       {/* Mining Modal */}
       <FaucetMineModal
         isOpen={isMineModalOpen}

@@ -1,33 +1,131 @@
-# Monad Blitz Bangalore Submission Process
+# GhostPass
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+GhostPass is a privacy-first platform for anonymous wallet verification on the blockchain. It allows users to prove ownership of an Ethereum wallet and display verification status without exposing personal information.
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+## Overview
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+GhostPass verifies wallet ownership through signed messages and records proof on-chain. The platform stores only the minimum data required to confirm verification status:
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+- Wallet address
+- Verification timestamp
+- Blockchain transaction hash
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+No personal identity information is collected.
 
-4. Once you are done with your project and ready for submission, create a pull request.
+## Core Features
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+- **Wallet Verification**: Users prove ownership of an Ethereum wallet through cryptographic signing.
+- **Anonymous Identity**: Verification is tied to a wallet address, not a personal profile.
+- **Verification Lookup**: Anyone can check whether a wallet has been verified.
+- **Batch Verification and Revocation**: Admins can verify or revoke multiple wallets when needed.
+- **Web Interface**: A Next.js frontend provides a simple verification flow.
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+## How It Works
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+### 1. Connect and Verify
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+- The user connects an Ethereum wallet such as MetaMask.
+- The platform generates a challenge message.
+- The user signs the message with their wallet.
+- The backend verifies the signature.
+- If valid, the backend submits a verification transaction to the smart contract.
+- The system records the wallet address, verification time, and transaction hash.
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+### 2. Store Verification Records
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+Each verified wallet record includes:
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+- `address`: Ethereum wallet address
+- `verifiedAt`: Timestamp of verification
+- `transactionHash`: Blockchain transaction hash
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+These records can be retrieved through the API or displayed in the frontend.
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+### 3. Check Verification Status
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+Users or third parties can enter a wallet address to check:
+
+- Whether the wallet is verified
+- When it was verified
+- Which transaction recorded the verification
+
+## Technology Stack
+
+- **Frontend**: Next.js, React, TypeScript
+- **Backend**: Node.js, Express, ethers.js
+- **Blockchain**: Ethereum, Hardhat
+- **Wallet Support**: MetaMask and other EIP-1193-compatible wallets
+
+## API Endpoints
+
+### `POST /verify`
+
+Verify a wallet address.
+
+Request body:
+
+```json
+{
+  "walletAddress": "string",
+  "signature": "string",
+  "message": "string"
+}
+```
+
+### `GET /verify/:address`
+
+Return the verification status for a wallet address.
+
+### `GET /verified-users`
+
+List all verified wallet addresses.
+
+### `POST /revoke`
+
+Admin-only endpoint to revoke verification for a wallet.
+
+## Local Development
+
+### Backend
+
+```bash
+cd backend
+npm install
+# Configure .env with RPC URL, contract address, private key, and related values
+npm start
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+# Open http://localhost:3000
+```
+
+### Blockchain
+
+```bash
+cd blockchain
+npm install
+npx hardhat test
+npx hardhat node
+npx hardhat ignition deploy ./ignition/modules/Lock.ts
+```
+
+## Security and Privacy
+
+- No personal data is stored
+- Only wallet addresses and blockchain proof are recorded
+- Verification is publicly auditable on-chain
+- Revocation is supported
+- Verification status can be checked at any time
+
+## License
+
+MIT
+
+## Contributing
+
+Contributions are welcome through issues and pull requests.

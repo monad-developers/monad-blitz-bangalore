@@ -1,54 +1,88 @@
 # GhostPass
 
-GhostPass is a privacy-focused platform for **anonymous wallet verification** on the blockchain. It enables users to prove wallet ownership and display their verification status without revealing personal information.
+GhostPass is a privacy-first platform for anonymous wallet verification on the blockchain. It allows users to prove ownership of an Ethereum wallet and display verification status without exposing personal information.
 
-## Features
+## Overview
 
-- **Wallet Verification**: Users can cryptographically verify their Ethereum wallet to prove ownership.
-- **Anonymous Identity**: No personal details are collected—only wallet addresses and blockchain transaction hashes are stored.
-- **Verification Status Lookup**: Anyone can check the verification status of any wallet address.
-- **Batch and Revoke Support**: Admins can batch-verify or revoke verification from wallets.
-- **Web Interface**: Modern Next.js frontend for a seamless user experience.
+GhostPass verifies wallet ownership through signed messages and records proof on-chain. The platform stores only the minimum data required to confirm verification status:
 
-## How it Works
+- Wallet address
+- Verification timestamp
+- Blockchain transaction hash
 
-### 1. Connect & Verify Wallet
+No personal identity information is collected.
 
-- Users connect their Ethereum wallet (MetaMask or similar).
-- To verify, users sign a message (challenge) with their wallet.
-- The backend verifies the signature and, if valid, submits a verification transaction to a smart contract.
-- The wallet address, verification timestamp, and blockchain transaction hash are logged for future checks.
+## Core Features
 
-### 2. Displaying Verified Users
+- **Wallet Verification**: Users prove ownership of an Ethereum wallet through cryptographic signing.
+- **Anonymous Identity**: Verification is tied to a wallet address, not a personal profile.
+- **Verification Lookup**: Anyone can check whether a wallet has been verified.
+- **Batch Verification and Revocation**: Admins can verify or revoke multiple wallets when needed.
+- **Web Interface**: A Next.js frontend provides a simple verification flow.
 
-- The backend maintains a list of verified users, each entry containing:
-  - `address`: The Ethereum wallet address.
-  - `verifiedAt`: Timestamp of verification.
-  - `transactionHash`: Blockchain hash of the verification transaction.
-- Anyone can query `/verified-users` (API) or use the frontend to see which wallets are verified.
+## How It Works
+
+### 1. Connect and Verify
+
+- The user connects an Ethereum wallet such as MetaMask.
+- The platform generates a challenge message.
+- The user signs the message with their wallet.
+- The backend verifies the signature.
+- If valid, the backend submits a verification transaction to the smart contract.
+- The system records the wallet address, verification time, and transaction hash.
+
+### 2. Store Verification Records
+
+Each verified wallet record includes:
+
+- `address`: Ethereum wallet address
+- `verifiedAt`: Timestamp of verification
+- `transactionHash`: Blockchain transaction hash
+
+These records can be retrieved through the API or displayed in the frontend.
 
 ### 3. Check Verification Status
 
-- Users (or third parties) can check if any wallet is verified by entering the address in the UI.
-- The backend/API will return:
-  - Whether the address is verified.
-  - The verification timestamp (if available).
-  - The transaction hash of the verification.
+Users or third parties can enter a wallet address to check:
+
+- Whether the wallet is verified
+- When it was verified
+- Which transaction recorded the verification
 
 ## Technology Stack
 
-- **Frontend**: Next.js (React), TypeScript
+- **Frontend**: Next.js, React, TypeScript
 - **Backend**: Node.js, Express, ethers.js
-- **Blockchain**: Ethereum (Hardhat for smart contract deployment/testing)
-- **Wallets**: MetaMask or any EIP-1193-compatible wallet
+- **Blockchain**: Ethereum, Hardhat
+- **Wallet Support**: MetaMask and other EIP-1193-compatible wallets
 
 ## API Endpoints
 
-- `POST /verify`: Verify a wallet address
-  - Request: `{ walletAddress: string, signature: string, message: string }`
-- `GET /verify/:address`: Check verification status of a wallet address
-- `GET /verified-users`: List all verified wallet addresses
-- `POST /revoke`: Admin-only, revoke verification for a wallet
+### `POST /verify`
+
+Verify a wallet address.
+
+Request body:
+
+```json
+{
+  "walletAddress": "string",
+  "signature": "string",
+  "message": "string"
+}
+```
+
+### `GET /verify/:address`
+
+Return the verification status for a wallet address.
+
+### `GET /verified-users`
+
+List all verified wallet addresses.
+
+### `POST /revoke`
+
+Admin-only endpoint to revoke verification for a wallet.
 
 ## Local Development
 
@@ -57,7 +91,7 @@ GhostPass is a privacy-focused platform for **anonymous wallet verification** on
 ```bash
 cd backend
 npm install
-# Configure .env with RPC URL, contract address, private key, etc.
+# Configure .env with RPC URL, contract address, private key, and related values
 npm start
 ```
 
@@ -67,10 +101,10 @@ npm start
 cd frontend
 npm install
 npm run dev
-# Visit http://localhost:3000
+# Open http://localhost:3000
 ```
 
-### Blockchain (Hardhat)
+### Blockchain
 
 ```bash
 cd blockchain
@@ -80,16 +114,18 @@ npx hardhat node
 npx hardhat ignition deploy ./ignition/modules/Lock.ts
 ```
 
-## Security & Privacy
+## Security and Privacy
 
-- No personal data is ever stored. Only wallet addresses and blockchain proof.
-- All verifications are on-chain, and revocation is supported.
-- Users can check the verification status of any address at any time.
+- No personal data is stored
+- Only wallet addresses and blockchain proof are recorded
+- Verification is publicly auditable on-chain
+- Revocation is supported
+- Verification status can be checked at any time
 
 ## License
 
 MIT
 
----
+## Contributing
 
-Feel free to contribute! Open issues and PRs are welcome.
+Contributions are welcome through issues and pull requests.

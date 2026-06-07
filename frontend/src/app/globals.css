@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 8%;
+    --primary: 238 76% 46%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 222 47% 20%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 238 76% 46%;
+    --accent-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 238 76% 46%;
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-white text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .mono { font-family: 'Menlo', 'Consolas', monospace; }
+}
+
+@layer utilities {
+  .pill-green  { @apply inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700; }
+  .pill-blue   { @apply inline-flex items-center gap-1 rounded-full bg-blue-50  px-2 py-0.5 text-xs font-medium text-blue-700; }
+  .pill-gray   { @apply inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600; }
+  .pill-amber  { @apply inline-flex items-center gap-1 rounded-full bg-amber-50  px-2 py-0.5 text-xs font-medium text-amber-700; }
+  .dot-live    { @apply inline-block h-1.5 w-1.5 rounded-full bg-green-500; }
+}

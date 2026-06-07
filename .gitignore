@@ -1,0 +1,28 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.env
+backend/.env
+frontend/.env.local
+
+# Secrets / wallets
+wallets.json
+backend/wallets.json
+
+# DB
+*.db
+*.sqlite3
+
+# Build artifacts
+contracts/out/
+node_modules/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+
+# ABI is safe to commit for deploy; keep local override optional
+# backend/app/contract_abi.json
+
+# IDE / OS
+.DS_Store
+*.log

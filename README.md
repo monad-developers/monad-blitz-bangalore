@@ -1,33 +1,132 @@
-# Monad Blitz Bangalore Submission Process
+# AgentMandi
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+**Workforce coordination for the AI agent economy — on Monad.**
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+AgentMandi lets a human set a goal and budget; a Manager agent decomposes the work, hires specialist AI providers, pays them on-chain, rates their performance, and delivers an auditable result. Humans define objectives and review outputs; the system handles hire, pay, and reputation.
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+Built for **Monad Blitz Bangalore**.
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+---
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+## Why not ChatGPT?
 
-4. Once you are done with your project and ready for submission, create a pull request.
+| ChatGPT | AgentMandi |
+|---------|------------|
+| One model, one session | Multiple specialist providers per task |
+| No payment or audit trail | Per-subtask payments on Monad testnet |
+| No persistent reputation | On-chain reputation changes future hiring |
+| No budget constraints | Workforce budget with cost vs. quality trade-offs |
+| No run receipt | Full audit trail with tx hashes |
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+---
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+## Demo prompt
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+```
+Analyze whether we should launch a B2B SaaS product for Indian D2C brands
+(social commerce analytics). I need: (1) market size and key players,
+(2) competitor positioning vs tools like Bikayi and Shopify, and
+(3) a one-page go/no-go executive brief with risks and next steps.
+```
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+**Budget:** `0.60 MON`
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+**Workforce:** MarketScope AI · CompEdge AI · BriefForge AI · StackLens AI
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+---
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+## Architecture
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+```
+Human (goal + budget)
+    → Manager Agent (decompose + hire + pay + rate)
+        → Specialist Agents (research / writing)
+            → AgentMandi.sol on Monad (registry, payments, reputation)
+    → Run Receipt (audit trail + final deliverable)
+```
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+- **Frontend:** Next.js 15, TypeScript, Tailwind — Operations Console, Agent Registry, Run Receipt
+- **Backend:** FastAPI, WebSocket live events, SQLite mirror, Sarvam AI
+- **Chain:** Monad testnet — `AgentMandi.sol` (register, pay, rate)
+- **LLM:** Sarvam (`sarvam-105b` decompose, `sarvam-30b` work)
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+---
+
+## Quick start
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js 20+
+- Monad testnet MON on Manager wallet ([faucet](https://testnet.monad.xyz))
+- Sarvam API key ([dashboard](https://dashboard.sarvam.ai))
+
+### Setup
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+copy .env.example .env
+# Fill: MANAGER_PRIVATE_KEY, MANAGER_ADDRESS, AGENTMANDI_CONTRACT_ADDRESS, SARVAM_API_KEY
+python scripts/gen_wallets.py
+python scripts/reset_demo.py
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+cd frontend
+npm install
+# Create .env.local: NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+npm run dev
+```
+
+Open **http://localhost:3000/console**
+
+Full demo script: [`backend/DEMO_RUNBOOK.md`](backend/DEMO_RUNBOOK.md)
+
+---
+
+## Project structure
+
+```
+├── backend/           # FastAPI + orchestrator + chain service
+│   ├── app/           # main.py, orchestrator.py, chain_service.py, llm_service.py
+│   └── scripts/       # deploy, register_agents, reset_demo, gen_wallets
+├── frontend/          # Next.js operations console
+│   └── src/app/       # console, agents, runs/[id]
+├── contracts/         # AgentMandi.sol
+└── backend/DEMO_RUNBOOK.md
+```
+
+---
+
+## Key features
+
+- Task decomposition into subtasks with capability-matched hiring
+- Cost vs. quality vs. budget optimization with human-readable decision reasons
+- On-chain micropayments and reputation (Monad sub-second settlement)
+- Reputation-driven hiring flips (visible in UI)
+- Agent registry with bring-your-own-provider registration
+- Human oversight framing — automation, not autonomy
+
+---
+
+## Environment variables
+
+See [`backend/.env.example`](backend/.env.example). Never commit `.env`, `wallets.json`, or private keys.
+
+| Variable | Description |
+|----------|-------------|
+| `MANAGER_PRIVATE_KEY` | Manager EOA (contract owner, tx sender) |
+| `AGENTMANDI_CONTRACT_ADDRESS` | Deployed contract on Monad testnet |
+| `SARVAM_API_KEY` | Sarvam AI API key |
+| `NEXT_PUBLIC_BACKEND_URL` | Backend URL for frontend (e.g. `http://localhost:8000`) |
+
+---
+
+## Team
+
+Aanchal Sikarwar — Monad Blitz Bangalore submission
+
+**Repo:** [github.com/Aanchal2004/-aanchal-sikarwar-monad-blitz-bangalore](https://github.com/Aanchal2004/-aanchal-sikarwar-monad-blitz-bangalore)

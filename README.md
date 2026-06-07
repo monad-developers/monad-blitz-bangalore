@@ -1,33 +1,240 @@
-# Monad Blitz Bangalore Submission Process
+# 🧠 Agent Subconscious
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+> *"Every AI agent today wakes up with amnesia. We gave agents the ability to think while they sleep — and remember it on-chain."*
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+![Monad](https://img.shields.io/badge/Monad-Testnet-7C3AED?style=for-the-badge)
+![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-sarvam--105b-00A86B?style=for-the-badge)
+![Solidity](https://img.shields.io/badge/Solidity-0.8.19-363636?style=for-the-badge)
+![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge)
+![Node.js](https://img.shields.io/badge/Node.js-v22-339933?style=for-the-badge)
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+---
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+## 🧩 The Problem
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+Every AI agent starts cold. No memory. No background reasoning. No context from previous observations. Every single invocation begins from absolute zero — like waking up with amnesia every time.
 
-4. Once you are done with your project and ready for submission, create a pull request.
+The organizers of Monad Blitz V4 said it best:
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+> *"Execution is autonomous. Identity, ownership, **memory**, trust, and coordination still aren't."*
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+We picked **memory**. And we solved it.
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+---
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+## 💡 The Solution
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+**Agent Subconscious** is the first persistent on-chain memory layer for AI agents.
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+A background subconscious loop runs every 5 minutes — powered by **Sarvam AI (sarvam-105b)** — observing live ETH market data, forming compressed reasoning snapshots, and writing them **immutably to a Monad smart contract**.
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+When a user invokes the main agent, it loads the last 12 on-chain thoughts and responds like a trader who never looked away — not a cold-start assistant answering from zero.
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+---
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+## 🎯 Why Monad?
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+Writing hundreds of reasoning snapshots per hour costs **fractions of a cent on Monad**.
+
+On Ethereum it would cost **$50+/hour** — making this architecturally impossible anywhere else.
+
+**This project exists because Monad exists.**
+
+---
+
+## 🏗️ Architecture
+
+```
+┌──────────────────────────────────────────────────────┐
+│          SUBCONSCIOUS LOOP (runs every 5 min)         │
+│                                                        │
+│   CoinGecko API → Sarvam AI → Monad Smart Contract    │
+│   (live ETH data)  (reasoning)   (permanent memory)   │
+└──────────────────────────────────────────────────────┘
+                          ↓
+┌──────────────────────────────────────────────────────┐
+│             MAIN AGENT (invoked on demand)            │
+│                                                        │
+│   User Query → Load 12 thoughts from chain            │
+│             → Sarvam AI + memory context              │
+│             → Rich, specific, contextual response     │
+└──────────────────────────────────────────────────────┘
+                          ↓
+┌──────────────────────────────────────────────────────┐
+│           REACT DEMO UI (Vite + ethers.js)            │
+│                                                        │
+│   Left panel  → Live subconscious feed from Monad     │
+│   Right panel → Chat with compare mode toggle         │
+└──────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| AI Model | Sarvam AI — sarvam-105b (India's sovereign LLM) |
+| Blockchain | Monad Testnet (10,000 TPS) |
+| Smart Contract | Solidity 0.8.19 + Hardhat 2.22.0 |
+| Backend | Node.js + node-cron + ethers.js |
+| Frontend | React + Vite |
+| Data Feed | CoinGecko live ETH API |
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js v20+
+- MetaMask with Monad testnet configured
+- Sarvam AI API key → [dashboard.sarvam.ai](https://dashboard.sarvam.ai)
+- CoinGecko API key → free tier at [coingecko.com](https://coingecko.com)
+- MON test tokens → [testnet.monad.xyz/faucet](https://testnet.monad.xyz/faucet)
+
+### Monad Testnet Config
+```
+Network Name : Monad Testnet
+RPC URL      : https://testnet-rpc.monad.xyz
+Chain ID     : 10143
+Currency     : MON
+Explorer     : https://testnet.monadexplorer.com
+```
+
+---
+
+### 1. Clone the repo
+```bash
+git clone https://github.com/manjunath-r-official/agent-subconscious.git
+cd agent-subconscious
+```
+
+### 2. Setup backend
+```bash
+cd backend
+npm install
+```
+
+Create `backend/.env`:
+```env
+SARVAM_API_KEY=your-sarvam-api-key
+PRIVATE_KEY=your-metamask-wallet-private-key
+MONAD_RPC_URL=https://testnet-rpc.monad.xyz
+COINGECKO_API_KEY=your-coingecko-api-key
+CONTRACT_ADDRESS=0x26Da9A271F1eaEe6c9eeEdCd2eC1Bc0decab0994
+GEMINI_MODEL=sarvam-105b
+```
+
+Start the subconscious loop (runs in background every 5 min):
+```bash
+node subconscious.js
+```
+
+Start the main agent CLI:
+```bash
+node agent.js
+```
+
+### 3. Setup frontend
+```bash
+cd frontend
+npm install
+```
+
+Create `frontend/.env`:
+```env
+VITE_SARVAM_API_KEY=your-sarvam-api-key
+VITE_SARVAM_MODEL=sarvam-105b
+VITE_CONTRACT_ADDRESS=0x26Da9A271F1eaEe6c9eeEdCd2eC1Bc0decab0994
+VITE_MONAD_RPC_URL=https://testnet-rpc.monad.xyz
+```
+
+Run the dev server:
+```bash
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173)
+
+### 4. Deploy contract (already deployed — skip if using existing)
+```bash
+cd contract
+npm install
+npx hardhat run scripts/deploy.js --network monad
+```
+
+---
+
+## 📄 Smart Contract
+
+| | |
+|---|---|
+| **Network** | Monad Testnet |
+| **Address** | `0x26Da9A271F1eaEe6c9eeEdCd2eC1Bc0decab0994` |
+| **Explorer** | [View on Monad Explorer](https://testnet.monadexplorer.com/address/0x26Da9A271F1eaEe6c9eeEdCd2eC1Bc0decab0994) |
+
+### Contract Functions
+```solidity
+// Write a new thought on-chain (called by subconscious loop)
+function recordThought(string memory _content, string memory _dataSource) public onlyOwner
+
+// Read last N thoughts (called by main agent before answering)
+function getRecentThoughts(uint256 _count) public view returns (Thought[] memory)
+
+// Get total thought count
+function getTotalThoughts() public view returns (uint256)
+```
+
+---
+
+## 🎬 Demo UI
+
+The frontend has two modes toggled by a switch in the bottom left:
+
+**Normal mode** (toggle OFF)
+The subconscious agent responds alone — loaded with on-chain memory, specific and contextual.
+
+**Compare mode** (toggle ON)
+Every question gets two responses side by side:
+- ❄️ **Cold agent** — no memory, generic, starts from zero
+- 🧠 **Subconscious agent** — 12 on-chain thoughts loaded, specific and pattern-aware
+
+The contrast is immediate and visceral. No explanation needed.
+
+---
+
+## 📁 Project Structure
+
+```
+agent-subconscious/
+├── backend/
+│   ├── subconscious.js     # Background thinking loop (cron every 5 min)
+│   ├── agent.js            # Main agent CLI with compare mode
+│   └── package.json
+├── contract/
+│   ├── contracts/
+│   │   └── AgentMemory.sol # On-chain memory smart contract
+│   ├── scripts/
+│   │   └── deploy.js       # Deployment script
+│   └── hardhat.config.js
+├── frontend/
+│   ├── src/
+│   │   └── App.jsx         # Split-screen demo UI
+│   └── package.json
+└── README.md
+```
+
+---
+
+## 🏆 Built At
+
+**Monad Blitz Bangalore V4 — The Agent Economy**
+June 2026 · Bangalore, India
+
+---
+
+## 👨‍💻 Builder
+
+**Manjunath R** — Pet Resort Entrepreneur · Java Backend Engineer · AI Builder 🇮🇳
+
+> Powered by **Sarvam AI** — India's sovereign LLM 🇮🇳 + **Monad** — the fastest EVM chain ⚡

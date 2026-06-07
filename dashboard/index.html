@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monad Auto-Parallel Profiler Terminal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main class="app-shell">
+        <section class="hero-card">
+            <div class="hero-copy">
+                <p class="eyebrow">Monad Parallel-Native Optimizer</p>
+                <h1>Detect Solidity storage bottlenecks before they serialize execution.</h1>
+                <p class="hero-subtitle">
+                    Paste an orchestrator contract, run the profiler, and get a parallel-readiness score with targeted refactoring guidance for state locks, shared counters, and unbounded scans.
+                </p>
+            </div>
+            <div class="connection-card" aria-live="polite">
+                <span class="box-label">BACKEND STREAM</span>
+                <div id="backend-status" class="connection-status is-checking">CHECKING</div>
+                <label for="api-endpoint" class="endpoint-label">Profiler API endpoint</label>
+                <input id="api-endpoint" class="endpoint-input" value="http://localhost:8000/api/v2/optimize-profile" />
+                <button class="secondary-btn" type="button" onclick="checkBackendHealth()">Check connection</button>
+            </div>
+        </section>
+
+        <section class="use-case-strip" aria-label="Use case flow">
+            <div class="flow-step">
+                <span class="step-index">01</span>
+                <strong>Ingest</strong>
+                <p>Load vulnerable or optimized Solidity and inspect the source buffer.</p>
+            </div>
+            <div class="flow-step">
+                <span class="step-index">02</span>
+                <strong>Profile</strong>
+                <p>Send code to the FastAPI AST profiler running on localhost.</p>
+            </div>
+            <div class="flow-step">
+                <span class="step-index">03</span>
+                <strong>Refactor</strong>
+                <p>Review conflict traces and apply sharding or mapping-based fixes.</p>
+            </div>
+            <div class="flow-step">
+                <span class="step-index">04</span>
+                <strong>Validate</strong>
+                <p>Re-run optimized code until the score reaches production-ready status.</p>
+            </div>
+        </section>
+
+        <div class="terminal-container">
+            <header class="terminal-header">
+                <div class="window-buttons" aria-hidden="true">
+                    <span class="btn close"></span>
+                    <span class="btn minimize"></span>
+                    <span class="btn expand"></span>
+                </div>
+                <div class="title">MONAD PARALLEL-NATIVE DEFI OPTIMIZER ENGINE v2.3.0</div>
+            </header>
+
+            <div class="workspace">
+                <section class="panel left-panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2><span class="cli-arrow">&gt;</span> Solidity Core Ingestion Buffer</h2>
+                            <p>Choose a demo or paste your own orchestrator contract.</p>
+                        </div>
+                        <span id="line-count" class="mini-pill">0 lines</span>
+                    </div>
+
+                    <div class="example-toolbar" role="group" aria-label="Example contracts">
+                        <button type="button" class="secondary-btn" onclick="loadExample('pre')">Load vulnerable example</button>
+                        <button type="button" class="secondary-btn" onclick="loadExample('post')">Load optimized example</button>
+                        <button type="button" class="ghost-btn" onclick="clearEditor()">Clear</button>
+                    </div>
+
+                    <textarea id="editor-textarea" spellcheck="false" placeholder="Paste your orchestrator or DeFi contract here..."></textarea>
+
+                    <div class="action-row">
+                        <button id="run-button" class="run-btn" type="button" onclick="executeAdvancedDiagnostic()">Run AST Diagnostic Analysis</button>
+                        <button class="secondary-btn" type="button" onclick="copyReport()">Copy report</button>
+                        <button class="secondary-btn" type="button" onclick="downloadOptimizationReport()">Download Optimization Report</button>
+                    </div>
+                    <p class="helper-text">Tip: press Ctrl + Enter to run the diagnostic.</p>
+                </section>
+
+                <section class="panel right-panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2><span class="cli-arrow">&gt;</span> Optimization Output Metrics</h2>
+                            <p>Parallel-readiness score and conflict trace for the submitted source.</p>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <article class="metric-box score-card">
+                            <span class="box-label">PARALLEL READINESS SCORE</span>
+                            <div id="efficiency-display" class="metric-value">--</div>
+                            <div class="score-track" aria-hidden="true"><span id="score-fill"></span></div>
+                        </article>
+                        <article class="metric-box score-card">
+                            <span class="box-label">DEPLOYMENT CONFIDENCE</span>
+                            <div id="confidence-display" class="metric-value">--</div>
+                            <div class="score-track" aria-hidden="true"><span id="confidence-fill"></span></div>
+                        </article>
+                        <article class="metric-box">
+                            <span class="box-label">READINESS CLASSIFICATION</span>
+                            <div id="status-display" class="status-pill text-neutral">READY</div>
+                        </article>
+                        <article class="metric-box">
+                            <span class="box-label">CONFIDENCE CLASSIFICATION</span>
+                            <div id="confidence-status" class="status-pill text-neutral">READY</div>
+                        </article>
+                        <article class="metric-box">
+                            <span class="box-label">CONFLICTS FOUND</span>
+                            <div id="conflict-count" class="metric-value small">--</div>
+                        </article>
+                        <article class="metric-box">
+                            <span class="box-label">PRIMARY ACTION</span>
+                            <div id="primary-action" class="metric-value action-value">Awaiting source</div>
+                        </article>
+                    </div>
+
+                    <section class="scorecard-section" aria-label="Parallel readiness category scores">
+                        <h3><span class="cli-arrow">&gt;</span> Parallel Readiness Scorecard</h3>
+                        <div id="category-scorecard" class="category-scorecard">
+                            <div class="empty-log-msg">Category scores will appear after the diagnostic completes.</div>
+                        </div>
+                    </section>
+
+                    <section class="confidence-section" aria-label="Deployment confidence score breakdown">
+                        <h3><span class="cli-arrow">&gt;</span> Confidence Breakdown</h3>
+                        <div id="confidence-breakdown" class="category-scorecard">
+                            <div class="empty-log-msg">Deployment confidence categories will appear after analysis.</div>
+                        </div>
+                    </section>
+
+                    <section class="conflict-map-section" aria-label="Storage conflict map">
+                        <h3><span class="cli-arrow">&gt;</span> Storage Conflict Map</h3>
+                        <div id="storage-conflict-map" class="storage-conflict-map">
+                            <div class="empty-log-msg">No dependency tree generated yet.</div>
+                        </div>
+                    </section>
+
+                    <section class="roadmap-section" aria-label="Confidence recovery roadmap">
+                        <h3><span class="cli-arrow">&gt;</span> Recovery Roadmap</h3>
+                        <div id="confidence-roadmap" class="roadmap-panel">
+                            <div class="empty-log-msg">Top actions to reach production readiness will appear after analysis.</div>
+                        </div>
+                    </section>
+
+                    <div class="tabs" role="tablist" aria-label="Output views">
+                        <button id="tab-conflicts" class="tab active" type="button" onclick="switchTab('conflicts')">Conflict trace</button>
+                        <button id="tab-summary" class="tab" type="button" onclick="switchTab('summary')">Executive summary</button>
+                    </div>
+
+                    <div id="conflicts-view" class="tab-view active">
+                        <h3><span class="cli-arrow">&gt;</span> Storage Conflict Trace Logs</h3>
+                        <div id="trace-logs" class="logs-container">
+                            <div class="empty-log-msg">Awaiting ingestion matrix sequence. Load an example or paste Solidity, then run the diagnostic profile.</div>
+                        </div>
+                    </div>
+
+                    <div id="summary-view" class="tab-view">
+                        <h3><span class="cli-arrow">&gt;</span> Refactor Playbook</h3>
+                        <div id="summary-panel" class="summary-panel">
+                            <p>No report yet. Run the profiler to generate a use-case summary and implementation checklist.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const examples = {
+            pre: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract PreOptimizedOrchestrator {
+    struct SystemConfig {
+        uint128 platformFeeBps;
+        uint128 safetyBuffer;
+        address treasury;
+    }
+
+    mapping(address => uint256) public agentBalances;
+    address[] public registeredAgents;
+    SystemConfig public globalConfig;
+    uint256 public totalVolume;
+    uint256 public globalNonce;
+
+    event Executed(address indexed agent, uint256 amount, uint256 nonce);
+
+    constructor(address _treasury) {
+        globalConfig = SystemConfig(30, 100, _treasury);
+    }
+
+    function executeWorkflow(address agent, uint256 amount) external {
+        globalNonce++;
+        totalVolume += amount;
+
+        bool exists = false;
+        for (uint256 i = 0; i < registeredAgents.length; i++) {
+            if (registeredAgents[i] == agent) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) {
+            registeredAgents.push(agent);
+        }
+
+        uint256 fee = (amount * globalConfig.platformFeeBps) / 10000;
+        agentBalances[agent] += (amount - fee);
+        agentBalances[globalConfig.treasury] += fee;
+
+        emit Executed(agent, amount, globalNonce);
+    }
+}`,
+            post: `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+interface IAgentStorageShard {
+    function recordExecution(uint256 amount) external;
+}
+
+contract PostOptimizedOrchestrator {
+    address public immutable shardImplementation;
+
+    mapping(address => address) public agentShards;
+    mapping(address => uint256) public shardedVolume;
+    mapping(address => bool) private shardedLocks;
+
+    event ShardDeployed(address indexed agent, address shardAddress);
+    event ParallelWorkflowExecuted(address indexed agent, uint256 finalYieldOut);
+
+    modifier nonReentrantSharded() {
+        require(!shardedLocks[msg.sender], "Sharded Reentrancy Lock Triggered");
+        shardedLocks[msg.sender] = true;
+        _;
+        shardedLocks[msg.sender] = false;
+    }
+
+    constructor(address implementation) {
+        require(implementation != address(0), "Invalid implementation");
+        shardImplementation = implementation;
+    }
+
+    function createAgentShard(address shard) external {
+        require(agentShards[msg.sender] == address(0), "Shard already exists");
+        agentShards[msg.sender] = shard;
+        emit ShardDeployed(msg.sender, shard);
+    }
+
+    function executeParallelWorkflow(uint256 initialAmount) external nonReentrantSharded {
+        address shardAddress = agentShards[msg.sender];
+        require(shardAddress != address(0), "Initialize shard first");
+
+        IAgentStorageShard(shardAddress).recordExecution(initialAmount);
+
+        unchecked {
+            shardedVolume[msg.sender] += initialAmount;
+        }
+
+        emit ParallelWorkflowExecuted(msg.sender, initialAmount);
+    }
+}`
+        };
+
+        let lastReport = null;
+
+        const editor = document.getElementById("editor-textarea");
+        editor.addEventListener("input", updateLineCount);
+        document.addEventListener("keydown", (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+                executeAdvancedDiagnostic();
+            }
+        });
+
+        function getEndpoint() {
+            return document.getElementById("api-endpoint").value.trim() || "http://localhost:8000/api/v2/optimize-profile";
+        }
+
+        function getHealthEndpoint() {
+            return getEndpoint().replace(/\/api\/v2\/optimize-profile\/?$/, "/api/v2/health");
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function updateLineCount() {
+            const code = editor.value;
+            const count = code ? code.split("\n").length : 0;
+            document.getElementById("line-count").innerText = `${count} line${count === 1 ? "" : "s"}`;
+        }
+
+        function loadExample(type) {
+            editor.value = examples[type];
+            updateLineCount();
+            editor.focus();
+            resetReport(`Loaded ${type === "pre" ? "vulnerable" : "optimized"} use-case example. Run the diagnostic to profile it.`);
+        }
+
+        function clearEditor() {
+            editor.value = "";
+            updateLineCount();
+            resetReport("Awaiting ingestion matrix sequence. Load an example or paste Solidity, then run the diagnostic profile.");
+        }
+
+        function resetReport(message) {
+            lastReport = null;
+            document.getElementById("efficiency-display").innerText = "--";
+            document.getElementById("status-display").innerText = "READY";
+            document.getElementById("status-display").className = "status-pill text-neutral";
+            document.getElementById("confidence-display").innerText = "--";
+            document.getElementById("confidence-status").innerText = "READY";
+            document.getElementById("confidence-status").className = "status-pill text-neutral";
+            document.getElementById("conflict-count").innerText = "--";
+            document.getElementById("primary-action").innerText = "Awaiting source";
+            document.getElementById("score-fill").style.width = "0%";
+            document.getElementById("confidence-fill").style.width = "0%";
+            document.getElementById("category-scorecard").innerHTML = '<div class="empty-log-msg">Category scores will appear after the diagnostic completes.</div>';
+            document.getElementById("confidence-breakdown").innerHTML = '<div class="empty-log-msg">Deployment confidence categories will appear after analysis.</div>';
+            document.getElementById("storage-conflict-map").innerHTML = '<div class="empty-log-msg">No dependency tree generated yet.</div>';
+            document.getElementById("confidence-roadmap").innerHTML = '<div class="empty-log-msg">Top actions to reach production readiness will appear after analysis.</div>';
+            document.getElementById("trace-logs").innerHTML = `<div class="empty-log-msg">${escapeHtml(message)}</div>`;
+            document.getElementById("summary-panel").innerHTML = "<p>No report yet. Run the profiler to generate a use-case summary and implementation checklist.</p>";
+        }
+
+        function setBackendStatus(state, label) {
+            const status = document.getElementById("backend-status");
+            status.className = `connection-status ${state}`;
+            status.innerText = label;
+        }
+
+        async function checkBackendHealth() {
+            setBackendStatus("is-checking", "CHECKING");
+            try {
+                const response = await fetch(getHealthEndpoint(), { method: "GET" });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                setBackendStatus("is-online", "ONLINE");
+            } catch (err) {
+                setBackendStatus("is-offline", "OFFLINE");
+            }
+        }
+
+        async function executeAdvancedDiagnostic() {
+            const codePayload = editor.value;
+            if (!codePayload.trim()) {
+                alert("Error: Ingestion buffer target is empty.");
+                return;
+            }
+
+            const traceContainer = document.getElementById("trace-logs");
+            const runButton = document.getElementById("run-button");
+            runButton.disabled = true;
+            runButton.innerText = "Scanning AST...";
+            traceContainer.innerHTML = '<div class="loading-msg">Executing Abstract Syntax Tree conflict scan execution routine...</div>';
+
+            try {
+                const queryResponse = await fetch(getEndpoint(), {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ source_code: codePayload })
+                });
+
+                if (!queryResponse.ok) {
+                    const errorBody = await queryResponse.text();
+                    throw new Error(errorBody || `HTTP ${queryResponse.status}`);
+                }
+
+                const report = await queryResponse.json();
+                lastReport = report;
+                setBackendStatus("is-online", "ONLINE");
+                renderReport(report);
+            } catch (err) {
+                setBackendStatus("is-offline", "OFFLINE");
+                traceContainer.innerHTML = `
+                    <div class="error-msg">
+                        <strong>Endpoint stream unavailable.</strong>
+                        <p>Start the backend from <code>profiler-engine</code> with <code>pip install -r requirements.txt</code> and <code>python server.py</code>, then retry.</p>
+                        <p class="muted">Details: ${escapeHtml(err.message)}</p>
+                    </div>`;
+            } finally {
+                runButton.disabled = false;
+                runButton.innerText = "Run AST Diagnostic Analysis";
+            }
+        }
+
+        function renderReport(report) {
+            const score = Number(report.parallel_readiness_score ?? report.overall_score ?? report.efficiency_score ?? 0);
+            const conflicts = Array.isArray(report.conflicts) ? report.conflicts : [];
+            const badge = document.getElementById("status-display");
+            const traceContainer = document.getElementById("trace-logs");
+
+            document.getElementById("efficiency-display").innerText = `${score}/100`;
+            document.getElementById("score-fill").style.width = `${Math.max(0, Math.min(score, 100))}%`;
+            document.getElementById("conflict-count").innerText = String(report.detected_vulnerabilities_count ?? conflicts.length);
+            badge.innerText = report.parallel_readiness_classification || report.status || classifyParallelReadiness(score);
+            badge.className = `status-pill ${getScoreClass(score, "parallel")}`;
+            document.getElementById("primary-action").innerText = score >= 90 ? "Ship validation" : score >= 75 ? "Harden demo" : score >= 50 ? "Optimize storage" : "Fix serialization";
+
+            const confidence = report.deployment_confidence || {};
+            const confidenceScore = Number(confidence.confidence_score ?? confidence.overall_score ?? 0);
+            document.getElementById("confidence-display").innerText = `${confidenceScore}/100`;
+            document.getElementById("confidence-fill").style.width = `${Math.max(0, Math.min(confidenceScore, 100))}%`;
+            document.getElementById("confidence-status").innerText = confidence.classification || classifyDeploymentConfidence(confidenceScore);
+            document.getElementById("confidence-status").className = `status-pill ${getScoreClass(confidenceScore, "confidence")}`;
+
+            renderCategoryScorecard(report.category_scores || {}, report.category_explanations || {});
+            renderConfidenceBreakdown(confidence);
+            renderStorageConflictMap(report.storage_conflict_map || []);
+            renderRecoveryRoadmap(confidence.roadmap || {});
+            renderConflictCards(conflicts, traceContainer, score);
+            renderSummary(report, score, conflicts);
+        }
+
+        function renderCategoryScorecard(categoryScores, explanations = {}) {
+            const scorecard = document.getElementById("category-scorecard");
+            const categories = [
+                "Storage Isolation",
+                "Write Contention",
+                "Loop Scalability",
+                "Sharding Readiness"
+            ];
+
+            scorecard.innerHTML = categories.map(label => {
+                const value = Number(categoryScores[label] ?? 100);
+                return renderScoreItem(label, value, explanations[label] || "No explanation returned by profiler.");
+            }).join("");
+        }
+
+        function renderConfidenceBreakdown(confidence) {
+            const container = document.getElementById("confidence-breakdown");
+            const scores = confidence.category_scores || {};
+            const categories = [
+                "Smart Contract Integrity",
+                "Deployment Readiness",
+                "Agent Reliability",
+                "Profiler Accuracy"
+            ];
+
+            container.innerHTML = categories.map(label => {
+                const value = Number(scores[label] ?? 100);
+                return renderScoreItem(label, value, `Contributes to overall Deployment Confidence. Current classification: ${confidence.classification || classifyDeploymentConfidence(confidence.confidence_score || confidence.overall_score || 0)}.`);
+            }).join("");
+        }
+
+        function renderScoreItem(label, value, explanation) {
+            return `
+                <article class="category-score-item">
+                    <div class="category-score-topline">
+                        <span>${escapeHtml(label)}</span>
+                        <strong>${value}/100</strong>
+                    </div>
+                    <div class="score-track compact" aria-hidden="true">
+                        <span style="width: ${Math.max(0, Math.min(value, 100))}%"></span>
+                    </div>
+                    <p class="score-explanation">${escapeHtml(explanation)}</p>
+                </article>
+            `;
+        }
+
+        function renderConflictCards(conflicts, traceContainer, score) {
+            if (score >= 85 && conflicts.length === 0) {
+                traceContainer.innerHTML = '<div class="clean-pass"><strong>STATUS CLEAR:</strong> Contract is optimized for parallel block execution. No shared storage collisions were detected.</div>';
+                return;
+            }
+
+            if (!conflicts.length) {
+                traceContainer.innerHTML = '<div class="empty-log-msg">No conflicts were returned by the profiler.</div>';
+                return;
+            }
+
+            traceContainer.innerHTML = "";
+            conflicts.forEach(issue => {
+                const severity = String(issue.severity || "medium").toLowerCase();
+                const suggestion = issue.suggestion || {};
+                const refactor = suggestion.suggested_refactor || {};
+                const anomalyCard = document.createElement("article");
+                anomalyCard.className = `anomaly-card ${severity}`;
+                anomalyCard.innerHTML = `
+                    <div class="card-head">
+                        <span class="badge-type">[${escapeHtml(issue.severity || "INFO")}] ${escapeHtml(issue.type || "Profiler finding")}</span>
+                        <span class="line-tag">Line ${escapeHtml(issue.line || "n/a")}</span>
+                    </div>
+                    <p class="desc"><strong>Function:</strong> ${escapeHtml(issue.function || "unknown")}</p>
+                    <p class="desc"><strong>Storage Target:</strong> <code>${escapeHtml(issue.storage_target || "unknown")}</code></p>
+                    <p class="desc"><strong>Detection Confidence:</strong> ${escapeHtml(issue.detection_confidence_label || `${issue.detection_confidence || 0}%`)} heuristic certainty</p>
+                    <div class="suggestion-block">
+                        <p><strong>Issue:</strong> ${escapeHtml(suggestion.issue || issue.type || "Profiler finding")}</p>
+                        <p><strong>Severity:</strong> ${escapeHtml(issue.severity || "INFO")}</p>
+                        <p><strong>Why It Matters:</strong> ${escapeHtml(suggestion.why_it_matters || issue.impact || "No impact provided.")}</p>
+                        <p><strong>Suggested Refactor:</strong></p>
+                        <div class="before-after-grid">
+                            <div>
+                                <span class="box-label">Before</span>
+                                <pre><code>${escapeHtml(refactor.before || "Review current shared state pattern.")}</code></pre>
+                            </div>
+                            <div>
+                                <span class="box-label">After</span>
+                                <pre><code>${escapeHtml(refactor.after || issue.remediation || "Apply a sharded storage pattern.")}</code></pre>
+                            </div>
+                        </div>
+                        <p class="remedy"><strong>Expected Benefit:</strong> ${escapeHtml(suggestion.expected_benefit || issue.remediation || "Improves parallel execution readiness.")}</p>
+                    </div>
+                `;
+                traceContainer.appendChild(anomalyCard);
+            });
+        }
+
+        function renderStorageConflictMap(conflictMap) {
+            const container = document.getElementById("storage-conflict-map");
+            if (!Array.isArray(conflictMap) || conflictMap.length === 0) {
+                container.innerHTML = '<div class="clean-pass"><strong>No conflict edges detected.</strong> Storage dependency tree is clear for the scanned patterns.</div>';
+                return;
+            }
+
+            container.innerHTML = conflictMap.map(group => {
+                const targets = Array.isArray(group.storage_targets) ? group.storage_targets : [];
+                const targetRows = targets.map(target => {
+                    const targetName = typeof target === "string" ? target : target.storage_target;
+                    const conflictType = typeof target === "string" ? "Storage Conflict" : target.conflict_type;
+                    const severity = typeof target === "string" ? "INFO" : target.severity;
+                    const confidence = typeof target === "string" ? "" : ` · ${target.detection_confidence}% confidence`;
+                    return `
+                        <li>
+                            <span class="tree-connector" aria-hidden="true"></span>
+                            <span class="storage-node">${escapeHtml(targetName)}</span>
+                            <span class="conflict-meta">${escapeHtml(conflictType)} · ${escapeHtml(severity)}${escapeHtml(confidence)}</span>
+                        </li>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="conflict-tree">
+                        <div class="function-node">${escapeHtml(group.function || "unknownFunction")}()</div>
+                        <ul>${targetRows}</ul>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderRecoveryRoadmap(roadmap) {
+            const container = document.getElementById("confidence-roadmap");
+            const actions = Array.isArray(roadmap.actions) ? roadmap.actions : [];
+            if (!actions.length) {
+                container.innerHTML = '<div class="clean-pass"><strong>No confidence recovery actions required.</strong> Current confidence is already strong for the scanned heuristics.</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="roadmap-projection">
+                    <span>Projected Confidence:</span>
+                    <strong>${escapeHtml(roadmap.current_confidence ?? "--")} → ${escapeHtml(roadmap.projected_confidence ?? "--")}</strong>
+                </div>
+                <ol class="roadmap-list">
+                    ${actions.map(action => `
+                        <li>
+                            <strong>${escapeHtml(action.issue)}</strong>
+                            <p>${escapeHtml(action.action)}</p>
+                            <span class="gain-pill">Potential Gain: ${escapeHtml(action.potential_gain)}</span>
+                        </li>
+                    `).join("")}
+                </ol>
+            `;
+        }
+
+        function renderSummary(report, score, conflicts) {
+            const topSeverity = conflicts.some(item => item.severity === "CRITICAL") ? "critical" : conflicts.length ? "high" : "safe";
+            const confidence = report.deployment_confidence || {};
+            const confidenceDeductions = Array.isArray(confidence.deductions) ? confidence.deductions : [];
+            const actions = conflicts.length
+                ? conflicts.map(item => {
+                    const suggestion = item.suggestion || item.recommendation || {};
+                    return `<li><strong>${escapeHtml(suggestion.issue || item.type)}:</strong> ${escapeHtml(suggestion.expected_benefit || item.remediation)}</li>`;
+                }).join("")
+                : "<li>Keep per-agent state isolated and re-run after future changes.</li>";
+            const confidenceRecommendations = confidenceDeductions.length
+                ? confidenceDeductions.map(item => `
+                    <li>
+                        <strong>${escapeHtml(item.issue)}</strong><br>
+                        Impact: ${escapeHtml(item.impact)} · Confidence Penalty: ${escapeHtml(item.confidence_penalty)}<br>
+                        Recommendation: ${escapeHtml(item.recommendation)}<br>
+                        Expected Confidence Gain: ${escapeHtml(item.expected_confidence_gain)}
+                    </li>
+                `).join("")
+                : "<li>No deployment confidence deductions returned.</li>";
+
+            document.getElementById("summary-panel").innerHTML = `
+                <div class="summary-status ${topSeverity}">
+                    <span class="box-label">EXECUTIVE SUMMARY</span>
+                    <p>${escapeHtml(report.executive_summary || generateFallbackSummary(score, conflicts))}</p>
+                </div>
+                <h4>Recommended implementation checklist</h4>
+                <ul>${actions}</ul>
+                <h4>Confidence boost recommendations</h4>
+                <ul>${confidenceRecommendations}</ul>
+                <h4>Localhost run checklist</h4>
+                <ol>
+                    <li>Start backend: <code>cd profiler-engine</code>, <code>pip install -r requirements.txt</code>, <code>python server.py</code>.</li>
+                    <li>Serve or open <code>dashboard/index.html</code>.</li>
+                    <li>Check the backend stream status, load an example, and run the diagnostic.</li>
+                </ol>
+            `;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+            document.querySelectorAll(".tab-view").forEach(view => view.classList.remove("active"));
+            document.getElementById(`tab-${tabName}`).classList.add("active");
+            document.getElementById(`${tabName}-view`).classList.add("active");
+        }
+
+        function getScoreClass(score, mode) {
+            const value = Number(score || 0);
+            if (mode === "confidence") {
+                if (value >= 90) return "text-safe";
+                if (value >= 75) return "text-warn";
+                if (value >= 50) return "text-orange";
+                return "text-alert";
+            }
+            if (value >= 90) return "text-safe";
+            if (value >= 75) return "text-warn";
+            if (value >= 50) return "text-orange";
+            return "text-alert";
+        }
+
+        function classifyParallelReadiness(score) {
+            const value = Number(score || 0);
+            if (value >= 90) return "Production Parallel Ready";
+            if (value >= 75) return "Strong Parallel Candidate";
+            if (value >= 50) return "Needs Optimization";
+            return "Serialization Risk";
+        }
+
+        function classifyDeploymentConfidence(score) {
+            const value = Number(score || 0);
+            if (value >= 90) return "Production Ready";
+            if (value >= 75) return "Demo Ready";
+            if (value >= 50) return "Needs Improvements";
+            return "Not Safe To Deploy";
+        }
+
+        function generateFallbackSummary(score, conflicts) {
+            if (!conflicts.length) {
+                return `This contract has an overall Parallel Readiness Score of ${score}/100 with no detected storage conflict patterns.`;
+            }
+            const critical = conflicts.filter(item => item.severity === "CRITICAL").length;
+            const high = conflicts.filter(item => item.severity === "HIGH").length;
+            const topIssue = conflicts.find(item => item.severity === "CRITICAL") || conflicts[0];
+            return `This contract contains ${critical + high} high-risk serialization bottlenecks that are likely to reduce Monad parallel execution efficiency. The most critical issue is ${topIssue.storage_target || topIssue.type}. Adopting storage sharding patterns could significantly improve concurrency.`;
+        }
+
+        function buildOptimizationReport(report) {
+            const conflicts = Array.isArray(report.conflicts) ? report.conflicts : [];
+            const confidence = report.deployment_confidence || {};
+            const confidenceDeductions = Array.isArray(confidence.deductions) ? confidence.deductions : [];
+            const roadmap = confidence.roadmap || {};
+            const categoryScores = report.category_scores || {};
+            const confidenceScores = confidence.category_scores || {};
+            const score = report.parallel_readiness_score ?? report.overall_score ?? report.efficiency_score ?? 0;
+            const confidenceScore = confidence.confidence_score ?? confidence.overall_score ?? 0;
+            const categoryLines = Object.entries(categoryScores).map(([label, value]) => `- ${label}: ${value}/100`);
+            const confidenceLines = Object.entries(confidenceScores).map(([label, value]) => `- ${label}: ${value}/100`);
+            const conflictMapLines = Array.isArray(report.storage_conflict_map) && report.storage_conflict_map.length
+                ? report.storage_conflict_map.flatMap(group => [
+                    `${group.function || "unknownFunction"}()`,
+                    ...(group.storage_targets || []).map(target => {
+                        const targetName = typeof target === "string" ? target : target.storage_target;
+                        const conflictType = typeof target === "string" ? "Storage Conflict" : target.conflict_type;
+                        const severity = typeof target === "string" ? "INFO" : target.severity;
+                        const detectionConfidence = typeof target === "string" ? "n/a" : `${target.detection_confidence}%`;
+                        return `  - ${targetName} | ${conflictType} | ${severity} | confidence ${detectionConfidence}`;
+                    })
+                ])
+                : ["No storage conflict edges detected."];
+            const issueLines = conflicts.length ? conflicts.map((item, index) => {
+                const suggestion = item.suggestion || item.recommendation || {};
+                const refactor = suggestion.suggested_refactor || {};
+                return [
+                    `${index + 1}. ${suggestion.issue || item.type}`,
+                    `   Severity: ${item.severity}`,
+                    `   Detection Confidence: ${item.detection_confidence_label || `${item.detection_confidence || 0}%`}`,
+                    `   Function: ${item.function || "unknown"}`,
+                    `   Storage Target: ${item.storage_target || "unknown"}`,
+                    `   Line: ${item.line || "n/a"}`,
+                    `   Why It Matters: ${suggestion.why_it_matters || item.impact || "No impact provided."}`,
+                    "   Suggested Refactor:",
+                    "   Before:",
+                    indentText(refactor.before || "Review current shared state pattern.", "     "),
+                    "   After:",
+                    indentText(refactor.after || item.remediation || "Apply a sharded storage pattern.", "     "),
+                    `   Expected Benefit: ${suggestion.expected_benefit || item.remediation || "Improves parallel execution readiness."}`
+                ].join("\n");
+            }) : ["No detected issues for the current profiler rules."];
+            const confidenceRecommendationLines = confidenceDeductions.length ? confidenceDeductions.map((item, index) => [
+                `${index + 1}. ${item.issue}`,
+                `   Impact: ${item.impact}`,
+                `   Confidence Penalty: ${item.confidence_penalty}`,
+                `   Recommendation: ${item.recommendation}`,
+                `   Expected Confidence Gain: ${item.expected_confidence_gain}`
+            ].join("\n")) : ["No confidence deductions returned."];
+            const roadmapLines = Array.isArray(roadmap.actions) && roadmap.actions.length ? roadmap.actions.map(action => (
+                `${action.rank}. ${action.issue}\n   ${action.action}\n   Potential Gain: ${action.potential_gain}`
+            )) : ["No recovery actions returned."];
+
+            return [
+                "MONAD PARALLEL EXECUTION OPTIMIZATION REPORT",
+                "============================================",
+                `Generated At: ${new Date().toISOString()}`,
+                `Analysis Timestamp: ${report.analysis_timestamp || "n/a"}`,
+                `Contract Name: ${report.contract_name || "UnknownContract"}`,
+                `Parallel Readiness Score: ${score}/100`,
+                `Parallel Classification: ${report.parallel_readiness_classification || report.status || "Unknown"}`,
+                `Deployment Confidence Score: ${confidenceScore}/100`,
+                `Deployment Confidence Classification: ${confidence.classification || "Unknown"}`,
+                "",
+                "PARALLEL READINESS CATEGORY SCORES",
+                "----------------------------------",
+                ...(categoryLines.length ? categoryLines : ["- Category scores unavailable"]),
+                "",
+                "DEPLOYMENT CONFIDENCE BREAKDOWN",
+                "-------------------------------",
+                ...(confidenceLines.length ? confidenceLines : ["- Confidence scores unavailable"]),
+                "",
+                "STORAGE CONFLICT MAP SUMMARY",
+                "----------------------------",
+                ...conflictMapLines,
+                "",
+                "EXECUTIVE SUMMARY",
+                "-----------------",
+                report.executive_summary || generateFallbackSummary(score, conflicts),
+                "",
+                "DETECTED ISSUES AND REFACTORING RECOMMENDATIONS",
+                "------------------------------------------------",
+                ...issueLines,
+                "",
+                "CONFIDENCE BOOST RECOMMENDATIONS",
+                "--------------------------------",
+                ...confidenceRecommendationLines,
+                "",
+                "TOP ACTIONS TO REACH PRODUCTION READINESS",
+                "-----------------------------------------",
+                `Projected Confidence: ${roadmap.current_confidence ?? "--"} → ${roadmap.projected_confidence ?? "--"}`,
+                ...roadmapLines
+            ].join("\n");
+        }
+
+        function indentText(value, prefix) {
+            return String(value || "").split("\n").map(line => `${prefix}${line}`).join("\n");
+        }
+
+        async function copyReport() {
+            if (!lastReport) {
+                alert("No report available yet. Run the diagnostic first.");
+                return;
+            }
+
+            const reportText = buildOptimizationReport(lastReport);
+            try {
+                await navigator.clipboard.writeText(reportText);
+                alert("Report copied to clipboard.");
+            } catch (err) {
+                alert("Clipboard copy failed. Use Download Optimization Report instead.");
+            }
+        }
+
+        function downloadOptimizationReport() {
+            if (!lastReport) {
+                alert("No report available yet. Run the diagnostic first.");
+                return;
+            }
+
+            const reportText = buildOptimizationReport(lastReport);
+            const blob = new Blob([reportText], { type: "text/plain;charset=utf-8" });
+            const downloadUrl = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            const contractName = (lastReport.contract_name || "contract").replace(/[^a-z0-9_-]/gi, "_");
+            anchor.href = downloadUrl;
+            anchor.download = `${contractName}_optimization_report.txt`;
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(downloadUrl);
+        }
+
+        updateLineCount();
+        checkBackendHealth();
+    </script>
+</body>
+</html>

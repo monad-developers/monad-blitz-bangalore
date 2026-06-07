@@ -31,3 +31,35 @@
 8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
 
 ![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+
+
+
+Step 2: Test "1. Pay-Per-Use AI API"
+Click the first tab on the left sidebar.
+Type a question into the text box (e.g., "Explain quantum physics in one sentence").
+Click the "Sign x402 & Send" button.
+MetaMask will pop up! It will ask you to confirm a 0 MONAD transaction (this is the hackathon simulation of paying the AI). Click Confirm.
+Once confirmed, watch the black box below. It will say "Processing with Gemini AI..." and within a few seconds, it will print the real response from the Gemini 3.1 Flash Lite model!
+Step 3: Test "2. Task Receipts"
+Click the second tab on the sidebar.
+Type a prompt (e.g., "Write a short haiku about crypto").
+Click "Generate Stamp".
+The backend will ask Gemini for the answer, and then it will generate a real SHA-256 Cryptographic Hash. You will see the AI's answer, a timestamp, and a long 0x... hash which acts as your tamper-proof receipt.
+Step 4: Test "3. Best-Agent Picker"
+Click the third tab.
+You will see a dropdown menu. Select between the ARS Main agent and the ctSDL Teacher agent.
+Type a prompt and click "Route Job".
+The output will show that it dynamically routed your job based on the agent's mocked "On-Chain Reputation Score" (⭐ 4.98).
+Step 5: Test "4. MCP Tool Store"
+Click the fourth tab.
+Type a request like "Extract the numbers from this data".
+Click "Run MCP Tool".
+MetaMask will pop up again! Confirm the transaction. This simulates paying for an MCP tool execution. The output will show the tool used, the simulated cost, and the Gemini AI answer.
+Step 6: Test "5. Pay-When-It-Works"
+Click the fifth tab.
+Type a prompt and click "Check & Settle".
+The backend will instantly return the Gemini response along with a flag saying checker_status: "PASSED" and settlement: "Payment Settled to Agent", simulating conditional escrow.
+Step 7: Test "6. Fast-React Agent"
+Click the sixth tab.
+Type a prompt and click "Trigger Event Hook".
+The response will include an event: "New Block Minted", demonstrating an AI that reacts to live blockchain events before standard confirmations.

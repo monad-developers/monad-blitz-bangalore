@@ -1,33 +1,118 @@
-# Monad Blitz Bangalore Submission Process
+# Vox Protocol
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+Onchain identity, proof-of-call, and reputation/escrow rails for voice AI agents on **Monad testnet**.
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+> 350M underbanked people in India interact with financial voice agents — loan recovery, EMI reminders, credit onboarding. None of those calls are verifiable or portable. Disputes are unresolvable; payments need human reconciliation. Vox uses Monad as a trustless third party that fixes this.
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+## Monorepo layout
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+```
+/contracts   Foundry — Solidity ^0.8.24
+/backend     Express + ethers v6 — REST API to register agents, attest calls, release escrow
+/frontend    Vite + React — dark-theme operator dashboard with live call simulation
+/shared/abi  ABIs exported from forge build (consumed by backend + frontend)
+```
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+## Smart contracts
 
-4. Once you are done with your project and ready for submission, create a pull request.
+- `AgentRegistry.sol` — register a voice agent: wallet, name, type (`COLLECTIONS | ONBOARDING | REMINDER | SUPPORT | OTHER`), authorized actions.
+- `CallAttestation.sol` — log each call onchain: agent, transcript hash (keccak256), outcome (`PAID | PROMISED | NO_ANSWER | DNC`), duration, timestamp.
+- `ReputationEscrow.sol` — merchant deposits MON; on each attested outcome, the contract auto-releases a configured payout to the agent operator and adjusts reputation (`PAID +10`, `PROMISED +4`, `NO_ANSWER -1`, `DNC -5`).
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+Default payouts (configurable by deployer):
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+| Outcome   | Payout (MON) |
+|-----------|--------------|
+| PAID      | 0.05         |
+| PROMISED  | 0.02         |
+| NO_ANSWER | 0.005        |
+| DNC       | 0            |
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+## Monad testnet
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+- RPC: `https://testnet-rpc.monad.xyz`
+- Chain ID: `10143`
+- Token: `MON`
+- Explorer: `https://testnet.monadexplorer.com`
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+Get testnet MON from the official Monad faucet, then drop your funded key into `backend/.env`.
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+## Quickstart
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+### 0. Install Foundry (once)
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+```bash
+curl -L https://foundry.paradigm.xyz | bash && source ~/.zshenv && foundryup
+```
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+### 1. Build & test contracts
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+```bash
+cd contracts && forge build && forge test -vv
+```
+
+### 2. Deploy to Monad testnet
+
+```bash
+export PRIVATE_KEY=0x...                   # funded testnet key
+cd contracts
+forge script script/Deploy.s.sol \
+  --rpc-url https://testnet-rpc.monad.xyz \
+  --broadcast -vvv
+```
+
+Copy the printed `AgentRegistry`, `CallAttestation`, `ReputationEscrow` addresses.
+
+### 3. Configure backend
+
+```bash
+cd ../backend
+cp .env.example .env
+# edit .env: paste PRIVATE_KEY + the three contract addresses
+npm install
+npm run extract-abi              # pulls ABIs from ../contracts/out into ./abi
+npm run dev                      # http://localhost:8787
+```
+
+### 4. Start frontend
+
+```bash
+cd ../frontend
+npm install
+npm run dev                      # http://localhost:5173 (proxies /api -> :8787)
+```
+
+### 5. Demo flow
+
+Open the dashboard. Click **Simulate Call**:
+
+1. Backend registers a fresh demo agent on `AgentRegistry` (only first time).
+2. Backend deposits 0.2 MON into `ReputationEscrow` as merchant (only if balance < 0.1).
+3. Frontend plays a 30s hardcoded EMI-followup transcript live.
+4. On call end, frontend POSTs `/attest-call` → backend writes `CallAttestation`.
+5. Backend then POSTs `/release-call` → escrow auto-releases the `PROMISED` payout (0.02 MON) to the agent operator and bumps reputation by +4.
+6. Dashboard auto-refreshes: identity card, call feed, escrow balance + release history. Each tx gets a clickable Monad explorer link.
+
+## REST API
+
+| Method | Path | Body / Query | Purpose |
+|---|---|---|---|
+| `GET`  | `/health` | — | provider check, signer, contract config |
+| `GET`  | `/config` | — | chain + contract addresses for the frontend |
+| `POST` | `/register-agent` | `{ wallet?, name, agentType, authorizedActions }` | register on `AgentRegistry` (auto-generates wallet if omitted) |
+| `POST` | `/attest-call` | `{ agent, transcript?, transcriptHash?, outcome, duration }` | post `CallAttestation` |
+| `POST` | `/release-call` | `{ callId, merchant }` | trigger escrow payout |
+| `POST` | `/escrow/deposit` | `{ amount }` | merchant funds escrow (MON) |
+| `GET`  | `/agent/:address` | — | profile + reputation + last 10 calls |
+| `GET`  | `/calls/recent` | `?limit=10` | global call feed |
+| `GET`  | `/escrow/state` | `?merchant=0x..` | balance + recent releases |
+
+## Security
+
+This is a hackathon prototype. Do **not** deploy to mainnet without independent audit. Per Monskills:
+
+> Do not use the code generated by the AI coding assistant in a production environment without completing your own audits and application of best practices.
+
+## License
+
+MIT.

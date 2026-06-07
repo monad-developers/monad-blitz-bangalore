@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/.gas-snapshot
+
+# OS
+.DS_Store
+.vercel
+
+# Claude Code local state
+.claude/

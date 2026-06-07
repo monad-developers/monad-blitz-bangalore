@@ -1,33 +1,119 @@
-# Monad Blitz Bangalore Submission Process
+# Contract Copilot AI ⚖️
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+> **ChatGPT + Lawyer + Risk Analyst + Contract Verifier**
+> Built for **Monad Blitz Bangalore Hackathon**
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+---
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+## 🚀 What It Does
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+Upload any PDF contract and get instant AI-powered analysis in under 30 seconds:
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+| Feature | Description |
+|---------|-------------|
+| 📋 **Contract Summary** | Parties, duration, dates, financial terms — all extracted |
+| ⚠️ **Risk Analyzer** | AI risk score (0-100) with detailed risk factor breakdown |
+| 🔍 **Hidden Clause Detector** | Finds auto-renewal, arbitration, IP ownership clauses you'd miss |
+| 💬 **Ask Anything (RAG)** | Chat with your contract — ask legal questions, get grounded answers |
+| ⛓️ **Monad Fingerprint** | SHA-256 hash stored on Monad blockchain for tamper-proof verification |
 
-4. Once you are done with your project and ready for submission, create a pull request.
+---
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+## ⚡ Quick Start
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+### 1. Get a Gemini API Key (Free)
+Go to [Google AI Studio](https://aistudio.google.com/apikey) → Create API Key → Copy it
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+### 2. Setup Environment
+```bash
+cd frontend
+cp .env.local.example .env.local
+# Edit .env.local and paste your GEMINI_API_KEY
+```
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+### 3. Run the App
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+Open [http://localhost:3000](http://localhost:3000) 🎉
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+---
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+## 🏗️ Architecture
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+```
+PDF Upload
+    ↓
+Document Parser (pdf-parse)
+    ↓
+AI Analysis (Gemini 1.5 Flash) — runs 3 agents in parallel:
+    ├── Summary Agent     → Parties, duration, dates
+    ├── Risk Agent        → Risk score + factor breakdown  
+    └── Clause Agent      → Hidden/dangerous clauses
+    ↓
+Q&A Chat (Contract RAG)
+    ↓
+Monad Blockchain Fingerprint (SHA-256 on-chain)
+```
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+### Tech Stack
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js 14 (App Router) + TypeScript |
+| Styling | Vanilla CSS (dark glassmorphism) |
+| AI | Google Gemini 1.5 Flash |
+| PDF Parsing | pdf-parse (server-side) |
+| Blockchain | Monad Testnet + ethers.js |
+
+---
+
+## ⛓️ Monad Integration
+
+**Not blockchain for blockchain's sake.**
+
+Every uploaded contract generates a SHA-256 hash stored on Monad testnet:
+
+- **Proof of Existence** — Block timestamp = legal timestamp
+- **Tamper Detection** — Any change to the contract changes its hash
+- **Version History** — Track V1 → V2 → V3 negotiations on-chain
+- **10,000 TPS** — Monad's speed means instant finality
+
+### Deploy the Smart Contract (Optional for real on-chain tx)
+```bash
+# The contract is in /contracts/ContractRegistry.sol
+# Deploy to Monad testnet (chainId: 10143, RPC: https://testnet-rpc.monad.xyz)
+# Then set MONAD_CONTRACT_ADDRESS in .env.local
+```
+
+> **Without a private key**: The app simulates Monad transactions for the demo — same UI, mock tx hash. Just add `MONAD_PRIVATE_KEY` to go live.
+
+---
+
+## 🎯 Supported Contract Types
+
+- 📄 Employment Contracts
+- 🤝 NDAs (Non-Disclosure Agreements)
+- 🏠 Rental Agreements
+- 🛠️ Service Agreements
+- 📦 Vendor Contracts
+- 💻 Freelance Contracts
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] **Contract Comparison** — Upload A vs B, AI picks the winner
+- [ ] **Negotiation Agent** — AI suggests better clause alternatives
+- [ ] **Voice Input** — Sarvam AI STT for vernacular support
+- [ ] **Smart Contract Reputation** — Templates rated by risk on Monad
+- [ ] **Multi-language** — Hindi, Tamil, Kannada support
+
+---
+
+## 👥 Team
+
+Built with ❤️ at Monad Blitz Bangalore

@@ -1,33 +1,68 @@
-# Monad Blitz Bangalore Submission Process
+# ProofOfSynergy
 
-1. Visit the `monad-blitz-bangalore` repo (link here) and fork it.
+AI voice interviews that turn a resume into verifiable skill attestations on Monad.
 
-![image](https://github.com/user-attachments/assets/ab46b2ea-ee0f-4237-87ef-c33bb1a94749)
+## What it does
 
-2. Give it your project name, a one-liner description, make sure you are forking `main` branch and click `Create Fork`.
+• Reads a resume and extracts skills (Sarvam OCR + LLM)
+• Generates voice questions from those exact skills
+• Transcribes spoken answers in Indian languages (Saarika)
+• Scores every answer and flags resumes that overclaim
+• Writes the observed skill confidence onto Monad as attestations
+• Mints a soulbound Skill Passport for the wallet
+• Exposes a SkillGate so any other contract can read that reputation
 
-![image](https://github.com/user-attachments/assets/ffdebab7-c340-4e14-bd3c-36905f1016a3)
+## The fraud detector
 
-3. In your fork you can make all the changes you want, add code of your project, create branches, add information to `README.md`, you can change anything and everything.
+Resume says "Kubernetes: advanced". Interview asks Deployment vs StatefulSet. Candidate stumbles. Observed confidence drops to 34 percent, the skill gets flagged, and the honest number is what goes onchain.
 
-4. Once you are done with your project and ready for submission, create a pull request.
+## Why Monad and not a database
 
-![image](https://github.com/user-attachments/assets/58aa7140-55db-49db-9361-332449dbe116)
+• Attestations are public and anyone can read them
+• Other apps, DAOs and AI agents consume them without asking permission
+• SkillGate proves it: an unrelated contract grants a role purely from onchain confidence
+• A private database cannot offer that
 
-![image](https://github.com/user-attachments/assets/5c8c61b1-23fd-4177-b06e-e8fca3a61ad4)
+## Stack
 
-5. Make sure you are create a pull request to the right repo `monad-developers/monad-blitz-bangalore`.
+• Sarvam: sarvam 105b (LLM), Saarika v2.5 (speech), Sarvam Parse (OCR)
+• Monad Testnet, chain 10143
+• Solidity + Foundry (SkillAttestationRegistry, SkillPassport, SkillGate)
+• Next.js, viem, Tailwind
 
-![image](https://github.com/user-attachments/assets/41774ebc-d64c-43de-b3be-7e46d21bcaba)
+## Deployed on Monad Testnet (10143)
 
-6. Make sure you see “Able to merge”, when creating a pull request then you can click `Create Pull Request`.
+Explorer: https://testnet.monadexplorer.com
 
-![image](https://github.com/user-attachments/assets/b52f5e6f-9091-43af-9025-f2c61a7d1205)
+• Registry: 0x899Aa8Ffe37a1e1b10AFfAe60f7Cd447f836C8bf
+• Passport: 0x02aA94FF3DFeA9d0ec1E15697a0f2164a1A4F709
+• SkillGate: 0xB8b8f015774b68eC31bcfCdADE555D9ec5D00B2F
+• Sample attestation tx: 0x7e0e4eb0182daa0da7a9b1b56f075921dc59a78d9d80e22f2683bbb987ba565f
 
-7. Give the pull request your project name and a description of the project (describe as much as you can about your project you can even add video demo links) then click `Create pull request`.
+## Run it
 
-![image](https://github.com/user-attachments/assets/9a3cc30a-498f-4d83-9060-adb11f88eff6)
+Contracts:
 
-8. Finally verify if you created your pull request correctly by checking the repo on which the pull request is created and the source and destination branch of the pull request!
+```
+cd contracts
+forge test
+./deploy.sh
+```
 
-![image](https://github.com/user-attachments/assets/b16befcd-2c29-4520-aa70-29883306e85c)
+App:
+
+```
+npm install
+cp .env.local.example .env.local   # add SARVAM_API_KEY, RPC, deployer key, addresses
+npm run dev
+```
+
+Every external call falls back to demo data, so the full flow runs even with no keys.
+
+## Flow
+
+1. Upload a resume or use the sample
+2. Record answers by voice
+3. See claimed vs observed per skill
+4. Mint the passport on Monad
+5. Run SkillGate to watch another contract consume the reputation

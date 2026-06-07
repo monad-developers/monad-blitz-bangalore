@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #e9eaf0;
+  --ink-soft: #888d9c;
+  --accent: #836ef9;
+  color-scheme: dark;
+}
+
+html,
+body {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  color: var(--ink);
+}
+
+h1, h2, h3, .font-display {
+  letter-spacing: -0.02em;
+}
+
+body {
+  min-height: 100vh;
+  background-color: #07070c;
+  background-image:
+    radial-gradient(820px 460px at 50% -8%, rgba(131, 110, 249, 0.20), transparent 60%),
+    radial-gradient(700px 520px at 100% 105%, rgba(78, 116, 255, 0.10), transparent 60%),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-white/[0.08] bg-white/[0.035] backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  .glass-subtle {
+    @apply rounded-2xl border border-white/[0.07] bg-white/[0.025] backdrop-blur-md;
+  }
+  .btn-primary {
+    @apply rounded-xl bg-accent px-5 py-2.5 text-[15px] font-medium text-white
+      transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40;
+    box-shadow: 0 0 0 1px rgba(131, 110, 249, 0.45), 0 10px 28px rgba(131, 110, 249, 0.32);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .btn-ghost {
+    @apply rounded-xl border border-white/[0.12] bg-white/[0.04] px-4 py-2 text-[15px] font-medium
+      text-ink backdrop-blur transition hover:bg-white/[0.08] disabled:opacity-40;
+  }
+  .chip {
+    @apply rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-ink;
+  }
+  .mono-label {
+    font-family: var(--font-mono), monospace;
+    @apply text-[10px] uppercase tracking-[0.14em] text-ink-soft;
+  }
+}
+
+@keyframes pulseBar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+.wavebar {
+  animation: pulseBar 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  animation: spin 0.8s linear infinite;
+}

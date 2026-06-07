@@ -1,0 +1,21 @@
+# env / secrets
+.env
+.env*.local
+contracts/.env
+
+# node
+node_modules/
+.next/
+out/
+dist/
+npm-debug.log*
+
+# foundry
+contracts/lib/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# misc
+.DS_Store
+*.log

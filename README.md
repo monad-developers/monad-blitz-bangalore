@@ -1,4 +1,4 @@
-# Monad Go Faucet Game
+# Monad Go
 
 ![Monad Go Screenshot](./docs/screenshot.png)
 
